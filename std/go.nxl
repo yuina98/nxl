@@ -1,0 +1,18 @@
+// The Go build: `buildGoModule`, the vendor hash it reads, and the packages it builds.
+module GoBuilder<Sys: BuildEnv> {
+  options {
+    /// Hash of the vendored Go modules.
+    // The builder reads this hash on every build; a package that uses this mixin has one
+    // recorded, and `nxl lock` writes it when it is missing.
+    vendorHash: ?Str = fromBuild
+
+    /// The packages to build, which defaults to the module root.
+    subPackages: [Str] = []
+  }
+
+  builder = buildGoModule
+  build {
+    vendorHash = vendorHash
+    subPackages = subPackages
+  }
+}

@@ -1,0 +1,23 @@
+// The inputs the flake reads. An entry is `[shared | isolated] [flake | source] <name>` and
+// the source is a URL, a `flake(…)`/`raw(…)` constructor, or a record of attributes.
+flake {
+  inputs {
+    // `shared` lets the input be aligned with the ones its own flake declares.
+    shared nixpkgs = "github:nixos/nixpkgs/nixos-26.11"
+
+    // The second nixpkgs has to be isolated, or it would follow the first.
+    isolated nixpkgs-unstable = "github:nixos/nixpkgs/nixos-unstable"
+
+    flake home-manager = "github:nix-community/home-manager/release-26.05"
+
+    // A constructor: its name is the kind, and the record is the input's attributes.
+    flake nix4vscode = flake("github:nix-community/nix4vscode", {
+        follows.systems = "systems"
+      })
+
+    // A source that is not a flake is written `source`, and the product says `flake = false`.
+    source systems = raw("github:nix-systems/default")
+  }
+
+  description = "the inputs a flake declares"
+}

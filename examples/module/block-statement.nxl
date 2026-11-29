@@ -1,0 +1,8 @@
+// A block in statement position. Its `let` and `emit` are statements of this body, and the
+// value of the block, which is empty here, is discarded.
+module(config, lib, ...) examples.module.block {
+  {
+    let label = "written from a block"
+    emit examples.module.block.label = label
+  }
+}

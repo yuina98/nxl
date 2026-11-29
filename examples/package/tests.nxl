@@ -1,0 +1,21 @@
+// A test is a derivation beside the package: `tests.<name>` lands in `passthru.tests.<name>`
+// and the flake exports it as `checks.<package>-<name>`. An entry written as a package body
+// borrows the test's name and an install step that only touches `$out`.
+package examples-tests<Sys: BuildEnv> {
+  version = "1.0.0"
+  src = ./.
+
+  meta {
+    description = "A package with two tests beside it"
+  }
+
+  tests {
+    smoke = Sys.hello
+
+    body = package {
+      src = ./.
+      deps.tool = [ Sys.coreutils ]
+      phase build { run "echo ok > $out" }
+    }
+  }
+}

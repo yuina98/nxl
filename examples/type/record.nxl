@@ -1,0 +1,18 @@
+// Record types, three shapes: fields with defaults form a submodule, a field without one
+// stays required, and a closed record with no defaults has nothing to build one from.
+module(config, lib, pkgs, ...) examples.types.record {
+  options {
+    settings: { a: Int = 1, b: Str } = { b = "x" }
+    shape: { a: Int, b: Str } = { a = 1, b = "y" }
+    free: { a: Int, ..rest } = { a = 1 }
+  }
+
+  emit examples.types.record.usesA = self.settings.a
+
+  // An open record type leaves a tail the caller fills. A `let` helper is generalized over
+  // that tail, so each call keeps the fields its own argument adds.
+  let keep = (x: { name: Str, ..rest }) => x
+  let kept = keep({ name = "a", extra = 1 })
+
+  emit examples.types.record.tail = kept.extra
+}

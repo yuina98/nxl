@@ -1,0 +1,7 @@
+// `Static T` is erased: the option's type is the type of `T`, and nothing else about it
+// changes.
+module(config, lib, ...) examples.types.static {
+  options {
+    label: Static Str = "x"
+  }
+}

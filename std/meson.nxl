@@ -1,0 +1,24 @@
+// Meson as the configure step of the default builder: the tools it reads and the flags.
+//
+// `buildType` is one of Meson's own (`plain`, `debug`, `debugoptimized`, `release`), and
+// `wrapMode` decides what a `subprojects/` directory may fetch. The sandbox has no network, so
+// a project with wraps is built with `nofallback` or with the wraps vendored into its source.
+module MesonConfigureMixin<Sys: BuildEnv> {
+  options {
+    /// Flags for the configure step.
+    mesonFlags: [Str] = []
+
+    /// The build type Meson is configured with; null leaves it to Meson's default.
+    buildType: ?Str = null
+
+    /// How Meson treats `subprojects/`; null leaves its default.
+    wrapMode: ?Str = null
+  }
+
+  deps.tool += [ Sys.meson Sys.ninja Sys.pkg-config ]
+  build {
+    mesonFlags = mesonFlags
+    ++ (if buildType == null { [ ] } else { [ "-Dbuildtype=${buildType}" ] })
+    ++ (if wrapMode == null { [ ] } else { [ "-Dwrap_mode=${wrapMode}" ] })
+  }
+}

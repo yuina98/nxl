@@ -1,0 +1,17 @@
+[package]
+name = "nxl-normal"
+description = "Normalize a body's statements into the configuration tree"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+nxl-core = { path = "../nxl-core" }
+nxl-diagnostics = { path = "../nxl-diagnostics" }
+nxl-elab = { path = "../nxl-elab" }
+nxl-nix = { path = "../nxl-nix" }
+nxl-std = { path = "../nxl-std" }
+nxl-syntax = { path = "../nxl-syntax" }
+
+[dev-dependencies]
+nxl-lock = { path = "../nxl-lock" }

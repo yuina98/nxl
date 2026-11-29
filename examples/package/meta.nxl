@@ -1,0 +1,15 @@
+// `meta` is what a reader and a check read: the description is required, and the rest is
+// whatever the package can honestly state. `version` and `src` belong at the top level, not
+// here.
+package examples-meta<Sys: BuildEnv> {
+  version = "1.0.0"
+  src = ./.
+
+  meta {
+    description = "A package whose metadata is written out"
+    license = lib.licenses.mit
+    platforms = lib.platforms.unix
+    mainProgram = "examples-meta"
+    homepage = "https://example.org/examples-meta"
+  }
+}

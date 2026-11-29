@@ -1,0 +1,4 @@
+// Imported by `imports.nxl` through `imports [ … ]`.
+module() {
+  emit examples.module.imports.base = true
+}

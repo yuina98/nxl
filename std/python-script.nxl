@@ -1,0 +1,19 @@
+// A Python program is an entry script plus the modules beside it: the wrapper selects the
+// interpreter and the script's own directory stays on `sys.path`.
+//
+// The package binds `script` (the entry file), `helpers` (the modules beside it) and `pname`
+// (the program's name).
+module PythonScriptBuilder<Sys: BuildEnv> {
+  let interpreter = lib.getExe(Sys.python3)
+  let files = lib.concatStringsSep(" ", [ script ] ++ helpers)
+
+  deps.tool += [ Sys.makeWrapper ]
+
+  phase install.program {
+    run """
+      mkdir -p $out/share/${pname}
+      cp -r ${files} $out/share/${pname}/
+      makeWrapper ${interpreter} $out/bin/${pname} --add-flags "$out/share/${pname}/${script}"
+    """
+  }
+}

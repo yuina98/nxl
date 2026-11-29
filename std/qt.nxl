@@ -1,0 +1,11 @@
+// A Qt 6 application: the hook that puts the Qt plugins on the wrapper's environment and the
+// base library its headers come from.
+module QtApplicationMixin<Sys: BuildEnv> {
+  options {
+    /// The module the application is built against, when it is not `qtbase` alone.
+    modules: [Derivation] = []
+  }
+
+  deps.tool += [ Sys.qt6.wrapQtAppsHook ]
+  deps.lib += [ Sys.qt6.qtbase ] ++ modules
+}

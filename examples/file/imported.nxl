@@ -1,0 +1,5 @@
+// The value `import.nxl` reads. A file holding one expression is that value.
+{
+  release = "2.0.0"
+  greeting = "hello"
+}

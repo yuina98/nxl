@@ -1,0 +1,26 @@
+// Options carry a type, a default, a doc comment, and a path. A field with no default is
+// required; a group is a prefix, written as a block whose head is the path.
+module(config, lib, pkgs, ...) examples.module.options {
+  options {
+    /// Serve the demo on this host.
+    enable: Bool = false
+
+    /// The domain the demo is reached under; a doc annotation rides beside it.
+    @example("host1.lan")
+    domain: Str
+
+    /// The port the listener binds.
+    port: Port = 3002
+
+    database {
+      name: Str = "demo"
+      port: Port = 5432
+    }
+
+    hardware.monitors {
+      primary: Str = "HDMI-1"
+    }
+  }
+
+  emit enable = self.domain != ""
+}

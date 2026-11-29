@@ -1,0 +1,22 @@
+// A Ruby script is the package: the wrapper selects the interpreter, the script is kept
+// beside it so the output stands on its own, and the runtime inputs go on `PATH`.
+//
+// The package binds `script` (the file), `runtimeInputs` (what it calls) and `pname`.
+module RubyScriptBuilder<Sys: BuildEnv> {
+  let interpreter = lib.getExe(Sys.ruby)
+
+  build {
+    dontUnpack = true
+  }
+  deps.tool += [ Sys.makeWrapper ]
+  deps.path += runtimeInputs
+  deps.lib += runtimeInputs
+
+  phase install.program {
+    run """
+      install -Dm644 ${script} $out/share/${pname}/${pname}.rb
+      makeWrapper ${interpreter} $out/bin/${pname} \
+        --add-flags "$out/share/${pname}/${pname}.rb"
+    """
+  }
+}

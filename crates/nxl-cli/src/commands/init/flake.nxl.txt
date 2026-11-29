@@ -1,0 +1,16 @@
+flake {
+  inputs {
+    shared nixpkgs = "github:nixos/nixpkgs/nixos-26.11"
+  }
+
+  description = "A project written in NXL"
+  systems = [ "x86_64-linux" "aarch64-linux" ]
+
+  export packages from ./packages/** {
+    env = env {
+      base = inputs.nixpkgs
+      overlays = [ self.repoOverlay ]
+    }
+    derive devShells = true
+  }
+}

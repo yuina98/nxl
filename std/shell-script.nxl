@@ -1,0 +1,17 @@
+// A shell script is the package: the wrapper puts the runtime inputs on its `PATH`, so the
+// script calls them by name.
+//
+// The package binds `script` (the file), `runtimeInputs` (what it calls) and `pname`.
+module ShellScriptBuilder<Sys: BuildEnv> {
+  build {
+    dontUnpack = true
+  }
+  deps.path += runtimeInputs
+  deps.lib += runtimeInputs
+
+  phase install.program {
+    run """
+      install -Dm755 ${script} $out/bin/${pname}
+    """
+  }
+}

@@ -1,0 +1,7 @@
+// `quote { e }` marks `e` as a value the configuration produces when it is evaluated, not one
+// the compiler can see: its type is `Dynamic`, and the product is `e` itself.
+let lazy = quote { builtins.toString(1) }
+
+{
+  value = lazy
+}

@@ -1,0 +1,22 @@
+// A condition made of literals is decided while compiling, so only the chosen branch is
+// written out. A condition that reads the configuration becomes `lib.mkIf` for each branch,
+// the else branch under the negated condition; an `if` with no `else` has only the one.
+module(config, lib, ...) examples.module.if {
+  options { enable: Bool = false }
+
+  if true {
+    emit examples.module.if.kept = "the constant branch"
+  } else {
+    emit examples.module.if.dropped = "the branch no product holds"
+  }
+
+  if enable {
+    emit examples.module.if.state = "on"
+  } else {
+    emit examples.module.if.state = "off"
+  }
+
+  if enable {
+    emit examples.module.if.onlyWhenEnabled = "no branch stands for the other case"
+  }
+}

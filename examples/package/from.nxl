@@ -1,0 +1,22 @@
+// A `from` package starts at a derivation below and changes it. `as overlay` publishes it
+// under this name even when the layer below already has one; `args` is the argument set the
+// derivation underneath was made with.
+package examples-hello-patched<Sys: BuildEnv> from prev.hello as overlay {
+  version = "2.12.2"
+
+  meta {
+    description = "The hello package, rebuilt by a from-package"
+  }
+
+  args {
+    withDocs = false
+  }
+
+  // `+=` and `-=` read what the derivation carries today; `old` names it outright.
+  build.patches += [ ./patches/first.patch ]
+  build.postPatch += "echo patching ${old.version}"
+
+  phase postInstall.doc {
+    run "install -Dm644 README.md $out/share/doc/examples-hello/README.md"
+  }
+}

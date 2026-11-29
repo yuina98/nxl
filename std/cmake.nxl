@@ -1,0 +1,21 @@
+// CMake as the configure step of the default builder: it adds the tools and passes the flags
+// through, rather than replacing `stdenv.mkDerivation`, so a package keeps the phases it wrote.
+//
+// `buildType` is the one CMake setting that changes what the build does rather than how it is
+// tuned, so it is an option here instead of a flag every package repeats.
+module CmakeConfigureMixin<Sys: BuildEnv> {
+  options {
+    /// Flags for the configure step.
+    cmakeFlags: [Str] = []
+
+    /// The build type CMake is configured with; null leaves it to the project's default.
+    buildType: ?Str = null
+  }
+
+  // Written inline rather than through a local: a mixin's `let` reaches the package body under
+  // its own name, so two mixins in one package cannot both call theirs `typeFlags`.
+  deps.tool += [ Sys.cmake Sys.ninja ]
+  build {
+    cmakeFlags = cmakeFlags ++ (if buildType == null { [ ] } else { [ "-DCMAKE_BUILD_TYPE=${buildType}" ] })
+  }
+}

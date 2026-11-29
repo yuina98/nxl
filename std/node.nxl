@@ -1,0 +1,31 @@
+// An npm package: `buildNpmPackage` and the hash of the dependency tree `npm` fetches.
+module NodeBuilder<Sys: BuildEnv> {
+  options {
+    /// Hash of the dependencies `npm` fetches.
+    // The builder reads this hash on every build; a package that uses this mixin has one
+    // recorded, and `nxl lock` writes it when it is missing.
+    npmDepsHash: ?Str = fromBuild
+
+    /// The script that builds the project.
+    npmBuildScript: Str = "build"
+
+    /// Flags for every npm call.
+    npmFlags: [Str] = []
+
+    /// Flags for `npm run <script>`.
+    npmBuildFlags: [Str] = []
+
+    /// Whether npm may write into the cache it reads, which a build that runs an install
+    /// script needs.
+    makeCacheWritable: Bool = false
+  }
+
+  builder = buildNpmPackage
+  build {
+    npmDepsHash = npmDepsHash
+    npmBuildScript = npmBuildScript
+    npmFlags = npmFlags
+    npmBuildFlags = npmBuildFlags
+    makeCacheWritable = makeCacheWritable
+  }
+}

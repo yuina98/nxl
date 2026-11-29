@@ -1,0 +1,6 @@
+// A top-level `let` is recursive: a name sees every name beside it, including itself.
+let release = "1.2.1"
+let url = "https://example.org/tool-${release}.tar.gz"
+let factorial = n => if n < 2 { 1 } else { n * factorial(n - 1) }
+
+{ release url factorial = factorial(5) }

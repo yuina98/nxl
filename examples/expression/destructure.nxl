@@ -1,0 +1,8 @@
+// A `let` takes the same patterns as a parameter: a record by field name, a list by
+// position.
+let record = { a = 1, b = 2 }
+let list = [ "x", "y" ]
+let { a, b } = record
+let [ first, second ] = list
+
+{ a b first second }

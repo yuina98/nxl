@@ -1,0 +1,27 @@
+// `deps` says what the derivation is built against, one role per entry. `=` replaces a
+// role's list, `+=` extends it, and `-=` drops the elements it names.
+package examples-deps<Sys: BuildEnv> {
+  version = "1.0.0"
+  src = ./.
+
+  meta {
+    description = "A package that fills every dependency role"
+  }
+
+  deps {
+    tool = [ Sys.cmake, Sys.ninja ]
+    lib = [ Sys.zlib ]
+    test = [ Sys.pytestCheckHook ]
+    runtime = [ Sys.openssl ]
+    path = [ Sys.jq ]
+    dev = [ Sys.ripgrep ]
+  }
+
+  deps.tool += [ Sys.pkg-config ]
+  deps.lib -= [ Sys.zlib ]
+  deps.lib += [ Sys.gettext ]
+
+  // `path` wraps the programs the derivation installs, so the shell it builds sees the
+  // programs it needs; `wrapBins` narrows that to the ones it names.
+  build.wrapBins = [ "examples-deps" ]
+}

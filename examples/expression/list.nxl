@@ -1,0 +1,6 @@
+// A list takes commas or newlines, and `[ ]` is the empty list.
+let tools = [ "ripgrep", "fd", "jq" ]
+let services = [ { name = "a" }, { name = "b", port = 3002 } ]
+let empty = [ ]
+
+{ tools services empty }

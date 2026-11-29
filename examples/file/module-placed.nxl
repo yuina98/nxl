@@ -1,0 +1,12 @@
+// The placed head: a parameter list and a path. The file compiles to a Nix module whose
+// options and writes sit at that path, and the parameters are the names the body reads.
+module(config, lib, pkgs, ...) examples.heads.placed {
+  options {
+    /// Whether the placed module is on. This doc comment is the option's `description`.
+    enable: Bool = false
+  }
+
+  if enable {
+    emit examples.heads.placed.label = "placed"
+  }
+}

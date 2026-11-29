@@ -1,0 +1,8 @@
+// `Enum([ … ])` names the members. Integer members stay integers in the product; string
+// members become `types.enum`, which Nix checks when the option is read.
+module(config, lib, ...) examples.types.enum {
+  options {
+    level: Enum([ 2, 3, 4 ]) = 3
+    mode: Enum([ "fast", "safe" ]) = "safe"
+  }
+}

@@ -1,0 +1,12 @@
+// A line comment runs to the end of the line.
+
+/* A block comment spans lines. It does not nest: the opening delimiter inside it is
+   text, and the first closing delimiter ends the comment. */
+
+/// A doc comment (`///`). Above an option field it becomes that option's `description`;
+/// anywhere else it is ignored.
+{
+  line = true
+  block = true
+  doc = true
+}

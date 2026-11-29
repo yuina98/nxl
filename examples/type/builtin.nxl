@@ -1,0 +1,34 @@
+// Every builtin type name, as an option type. The product shows the Nix type each one renders
+// to.
+module(config, lib, pkgs, ...) examples.types.builtin {
+  options {
+    bool: Bool = false
+    int: Int = 1
+    float: Float = 1.5
+    str: Str = "x"
+    path: Path = "/etc/os-release"
+    port: Port = 8080
+    package: Derivation = pkgs.hello
+    alsoPackage: Package = pkgs.hello
+    lines: Lines = "a\nb"
+    json: Json = { }
+    toml: Toml = { }
+    attrs: Attrs = { }
+    anything: Anything = { }
+    deferred: DeferredModule = { }
+    unit: Unit = null
+    any: Any = 1
+    dynamic: Dynamic = 1
+    raw: Raw = 1
+    unsigned: UnsignedInt = 0
+    positive: PositiveInt = 1
+    between: IntBetween(1, 5) = 2
+    nonEmpty: NonEmptyStr = "x"
+    matching: StrMatching("^a+$") = "aa"
+    separated: SeparatedString(":") = "a:b"
+    nonEmptyList: NonEmptyList<Str> = [ "x" ]
+    unique: Unique<Str> = "x"
+    either: Either<Int, Str> = 1
+    oneOf: OneOf<Int, Str, Bool> = true
+  }
+}

@@ -1,0 +1,9 @@
+// The first segment of a target that names this module's option is relative; `@root` says
+// the write is at the root of the configuration tree instead, which is how a write lands
+// beside an option of the same name rather than inside the module's path.
+module(config, lib, ...) examples.module.root {
+  options { enable: Bool = false }
+
+  emit enable = true
+  @root emit enable = false
+}

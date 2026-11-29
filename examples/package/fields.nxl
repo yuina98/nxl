@@ -1,0 +1,13 @@
+// The four top-level fields: `pname` (the head's name unless written), `version`,
+// `src`, and `builder` (the function that makes the derivation, `stdenv.mkDerivation`
+// unless written).
+package examples-fields<Sys: BuildEnv> {
+  pname = "examples-fields"
+  version = "2.1.0"
+  src = ./.
+  builder = Sys.stdenv.mkDerivation
+
+  meta {
+    description = "A package that states every top-level field"
+  }
+}

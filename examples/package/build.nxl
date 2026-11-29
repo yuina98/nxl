@@ -1,0 +1,21 @@
+// `build` writes the derivation's attributes, with dotted keys for nesting. A value of `null`
+// is left out. `+=`, `-=` and `&=` change an attribute the derivation already carries.
+package examples-build<Sys: BuildEnv> {
+  version = "1.0.0"
+  src = ./.
+
+  meta {
+    description = "A package whose derivation attributes are written and then changed"
+  }
+
+  build {
+    doCheck = true
+    cmakeFlags = [ "-Dtests=enabled" ]
+    env.RUST_BACKTRACE = "1"
+    hardeningDisable = null
+  }
+
+  build.cmakeFlags += [ "-DBUILD_SHARED_LIBS=ON" ]
+  build.cmakeFlags -= [ "-Dtests=enabled" ]
+  build.env &= { NIX_PATH = "" }
+}

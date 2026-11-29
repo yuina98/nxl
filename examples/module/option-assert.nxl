@@ -1,0 +1,20 @@
+// An assertion written under an option becomes that option's `apply`: it is checked when
+// the option is read, `self` is the value, and the message is what a failure throws.
+module(config, lib, ...) examples.module.option-assert {
+  options {
+    /// The listener's port.
+    port: Port = 3002
+    assert self > 1024
+    else "a port below 1024 needs a privilege the service does not have"
+
+    /// How many workers the service runs.
+    workers: Int = 4
+    assert self > 0 && self <= 16
+    else "the worker count has to fit the machine"
+
+    /// Where the state lives.
+    dataDir: Path = "/var/lib/example"
+    assert lib.hasPrefix("/var/lib/", self)
+    else "the state directory must live under /var/lib so systemd can own it"
+  }
+}

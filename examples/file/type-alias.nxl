@@ -1,0 +1,11 @@
+// A `type` alias names a type. It takes parameters, and a module may use it as an option
+// type, so a shape is written once and read by name.
+type Port2 = Int
+type Backend = variant { sqlite, postgres { host: Str, port: Int } }
+type Pair<A, B> = { fst: A, snd: B }
+
+let backend: Backend = postgres({ host = "db.lan", port = 5432 })
+let pair: Pair<Str, Int> = { fst = "left", snd = 1 }
+let port: Port2 = 8080
+
+{ backend pair port }

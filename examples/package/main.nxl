@@ -1,0 +1,16 @@
+// `main` names the program the package is for. A string becomes `meta.mainProgram`; a
+// derivation makes that derivation the package itself, with the rest of the body hung on it.
+package examples-main<Sys: BuildEnv> {
+  version = "1.0.0"
+  src = ./.
+
+  meta {
+    description = "A package that names its main program"
+  }
+
+  main = "examples-main"
+}
+
+package examples-main-derivation<Sys: BuildEnv> {
+  main = Sys.hello
+}

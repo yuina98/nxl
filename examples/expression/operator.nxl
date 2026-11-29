@@ -1,0 +1,19 @@
+// Operators, from loose to tight: `|>`, `::`, `..`, `||`, `&&`, `== != <= >= < >`,
+// `+ - ++ &`, `* / mod`, `??`, `?`, unary `!` and `-`, then the postfix forms. `+` joins
+// strings and paths, `++` joins lists, `&` merges records, `??` is Nix's `or`, and `?`
+// asks whether a field is there.
+let exe = "ripgrep" :: Str // `::` is introduced in `expression/ascription.nxl`
+let range = 1..3
+let sum = 1 + 2 * 3
+let text = "a" + "b"
+let path = ./expression + "/file.nxl"
+let list = [ 1 ] ++ [ 2 ]
+let merged = { a = 1 } & { b = 2 }
+let fallback = { a = 1 }.b ?? 0
+let present = { a = 1 } ? a
+let remainder = 5 mod 2
+let grouped = 2 * 3 mod 4
+let negative = -1
+let both = !(1 == 2) && 2 <= 3
+
+{ exe range sum text path list merged fallback present remainder grouped negative both }

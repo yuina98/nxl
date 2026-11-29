@@ -1,0 +1,6 @@
+[package]
+name = "nxl-diagnostics"
+description = "Diagnostic values, severities, stable codes and machine-applicable fixes"
+version.workspace = true
+edition.workspace = true
+license.workspace = true

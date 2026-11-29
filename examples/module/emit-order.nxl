@@ -1,0 +1,32 @@
+// A list whose entries name themselves and their neighbours is sorted while compiling: the
+// product holds one plain list, in an order that satisfies every constraint. A reference to
+// an id that is not there constrains nothing. A neighbour is written `after "id"` or
+// `after = [ "id", … ]`, and `before` takes the same two forms.
+module(config, lib, ...) examples.module.order {
+  options { units: [Str] = [ ] }
+
+  emit examples.module.order.units += {
+    value = "network.target"
+    id = "network"
+  }
+
+  emit examples.module.order.units += {
+    value = "postgresql.service"
+    id = "database"
+    after = [ "network" ]
+  }
+
+  emit examples.module.order.units += {
+    value = "demo.service"
+    id = "demo"
+    after "database"
+  }
+
+  // The other direction: this entry is named by the entry that follows it rather than by
+  // the one before.
+  emit examples.module.order.units += {
+    value = "early.service"
+    id = "early"
+    before "network"
+  }
+}

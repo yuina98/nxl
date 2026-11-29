@@ -1,0 +1,11 @@
+# What the compiler writes is a product, not a source: the `.nix` beside a `.nxl` and the
+# flake `nxl flake` writes. The two `.nix` under `examples/` are read by hand, and the
+# compiler's own `flake.nix` is generated but tracked, so both are sources.
+*.nix
+!/default.nix
+!/flake.nix
+!/examples/flake/handwritten.nix
+!/examples/flake/mounted.nix
+
+# Cargo's build directory.
+/target/

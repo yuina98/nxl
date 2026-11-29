@@ -1,0 +1,3 @@
+module(...) u {
+  use @/target/nxl-lsp-at/target.nxl { }
+}

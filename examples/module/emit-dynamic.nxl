@@ -1,0 +1,15 @@
+// A `${…}` segment is computed: a fixed name becomes a key of the product, and a computed one
+// stays `${…}`, which Nix evaluates when the configuration is read.
+module(config, lib, ...) examples.module.emit-dynamic {
+  options { known: Attrs = { } }
+
+  let arch = "x86_64-linux"
+
+  emit examples.module.emit-dynamic.known.${arch} = true
+
+  for sys in [ "x86_64-linux", "aarch64-linux" ] {
+    emit examples.module.emit-dynamic.packages.${sys} = true
+  }
+
+  emit examples.module.emit-dynamic.computed.${config.networking.hostName} = true
+}

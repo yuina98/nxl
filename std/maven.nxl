@@ -1,0 +1,22 @@
+// A Maven project: `maven.buildMavenPackage`, which fetches the artifact graph into a local
+// repository and builds against it, plus the hash that pins that graph.
+module MavenBuilder<Sys: BuildEnv> {
+  options {
+    /// Hash of the fetched Maven artifacts; the lock records the witness it is taken from, and
+    /// `nxl lock` settles it.
+    mvnHash: ?Str = fromBuild
+
+    /// Parameters for `mvn` in the build phase.
+    mvnParameters: Str = ""
+
+    /// Whether to run the project's own tests.
+    doCheck: Bool = true
+  }
+
+  builder = maven.buildMavenPackage
+  build {
+    mvnHash = mvnHash
+    mvnParameters = mvnParameters
+    doCheck = doCheck
+  }
+}

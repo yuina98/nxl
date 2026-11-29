@@ -1,0 +1,6 @@
+// `e :: T` says `e` has type `T`; a value of another type is an error while compiling.
+let exe = "ripgrep" :: Str
+let port = 8080 :: Port
+let shape = { a = 1 } :: { a: Int }
+
+{ exe port shape }

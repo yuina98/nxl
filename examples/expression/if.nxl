@@ -1,0 +1,7 @@
+// `if` needs a `Bool`; each branch is a block or an expression, and the value is the branch
+// the condition chooses.
+let smaller = if 1 < 2 { 1 } else { 2 }
+let label = if "a" == "b" { "same" } else { "different" }
+let noBraces = if 1 < 2 "yes" else "no"
+
+{ smaller label noBraces }

@@ -1,0 +1,17 @@
+// An OCaml package built by dune: `ocamlPackages.buildDunePackage` and the dune version the
+// project's `dune-project` states.
+module OcamlBuilder<Sys: BuildEnv> {
+  options {
+    /// The dune language version the project is written in.
+    duneVersion: Str = "3"
+
+    /// The oldest OCaml the package builds with, which the build refuses to go below.
+    minimalOCamlVersion: ?Str = null
+  }
+
+  builder = ocamlPackages.buildDunePackage
+  build {
+    duneVersion = duneVersion
+    minimalOCamlVersion = minimalOCamlVersion
+  }
+}

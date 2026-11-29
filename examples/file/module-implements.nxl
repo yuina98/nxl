@@ -1,0 +1,15 @@
+// `implements` checks a module against an interface: every operation is provided by an
+// option or an `emit` of the same name, and the signature has to agree.
+interface Runner {
+  run: (name: Str) -> Unit ! Config
+}
+
+module Impl implements Runner {
+  emit run = (name: Str) => {
+    emit examples.heads.implements = name
+  }
+}
+
+module() {
+  use Impl { }
+}

@@ -1,0 +1,4 @@
+// The other file the glob finds.
+module() {
+  emit examples.module.imports.mounted.b = true
+}

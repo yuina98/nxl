@@ -1,0 +1,26 @@
+// The user side is `home(system) { … }`, which becomes a `homeManagerConfiguration`. Its body
+// takes the same package set, arguments and modules a host body takes.
+flake {
+  inputs {
+    shared nixpkgs = "github:nixos/nixpkgs/nixos-26.11"
+    flake home-manager = "github:nix-community/home-manager/release-26.05"
+  }
+
+  let MainEnv = env {
+    base = inputs.nixpkgs
+    overlays = [ self.repoOverlay ]
+  }
+
+  description = "the homes a flake builds"
+  systems = [ "x86_64-linux" ]
+
+  export homeConfigurations {
+    alice = home("x86_64-linux") {
+      env = MainEnv
+      args { username = "alice" }
+      mount ../module/self.nxl
+      emit home.username = "alice"
+      emit home.homeDirectory = "/home/alice"
+    }
+  }
+}

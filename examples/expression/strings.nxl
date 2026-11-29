@@ -1,0 +1,13 @@
+// Three string forms: `"…"` interpolates and escapes, `"""…"""` is text that spans lines,
+// and `#"""…"""#` leaves `${…}` to the shell while `#{…}` is the interpolation.
+let name = "forgejo"
+let greeting = "hello ${name}"
+let script = """
+  echo "${greeting}"
+"""
+let shell = #"""
+  echo "${HOME:-/tmp}"
+  echo "#{name}"
+"""#
+
+{ greeting script shell }

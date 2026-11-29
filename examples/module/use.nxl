@@ -1,0 +1,16 @@
+// `use` instantiates a template in place: the template's options become options at this
+// module's path, and its body runs here with the fields of the record as arguments. The
+// record decides which fields are provided, so it has to be written out.
+module Greeting {
+  options {
+    name: Str = "world"
+  }
+
+  emit examples.module.use.message = "hello, ${name}"
+}
+
+module(config, lib, ...) examples.module.use {
+  use Greeting {
+    name = "nxl"
+  }
+}

@@ -1,0 +1,19 @@
+// A template places nothing: it has a name and generic arguments, and a use site
+// instantiates it. `Site` is an interface, so the adapter decides what writing means.
+interface Site {
+  report: (message: Str) -> Unit ! Config
+}
+
+let NixosSite: Site = {
+  report = (message) => { emit examples.heads.template.message = message }
+}
+
+module Greeting<Host: Site> (config, lib) {
+  options { name: Str = "world" }
+
+  emit Host.report("hello, ${name}")
+}
+
+module() {
+  use Greeting<NixosSite> { name = "nxl" }
+}

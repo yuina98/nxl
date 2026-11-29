@@ -1,0 +1,19 @@
+// An export names a slot: a block of entries, one value, or one named entry. A record merges
+// with what the slot already holds, and a `.nxl` path is rewritten to the compiled module.
+flake {
+  inputs {
+    shared nixpkgs = "github:nixos/nixpkgs/nixos-26.11"
+  }
+
+  description = "the slots a flake hands out"
+
+  // One value: a record merges into what the slot already holds.
+  export overlays = { default = self.repoOverlay }
+
+  // A block of entries, then one named entry on its own.
+  export nixosModules {
+    default = ../module/self.nxl
+  }
+
+  export nixosModules.extra = ../module/emit-root.nxl
+}

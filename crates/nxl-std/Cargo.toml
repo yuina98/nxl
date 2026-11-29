@@ -1,0 +1,9 @@
+[package]
+name = "nxl-std"
+description = "The standard library the compiler carries, reached as `@std/<name>`"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+nxl-syntax = { path = "../nxl-syntax" }

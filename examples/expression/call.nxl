@@ -1,0 +1,14 @@
+// A call takes parentheses and curries: `f(a)(b)` and `f(a, b)` are one call. A record on the
+// same line after the function's name needs none, so `f { … }` and `f({ … })` are that same
+// call.
+let add = (a, b) => a + b
+let flag = value => value
+let partial = add(1)
+let bare = flag { name = "x" }
+let parenthesized = flag({ name = "x" })
+
+{
+  whole = add(1, 2)
+  partial = partial(2)
+  bare parenthesized
+}

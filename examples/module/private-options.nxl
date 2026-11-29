@@ -1,0 +1,18 @@
+// A private option exists and is read like any other, but its `mkOption` carries
+// `internal = true`, so a documentation reader does not offer it.
+module(config, lib, ...) examples.module.private {
+  options {
+    shown: Int = 1
+
+    private options {
+      helper: Int = 1
+    }
+  }
+
+  private options {
+    hidden: Str = "x"
+  }
+
+  emit examples.module.private.total = self.shown + self.helper
+  emit examples.module.private.label = self.hidden
+}

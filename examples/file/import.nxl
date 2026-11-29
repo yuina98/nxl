@@ -1,0 +1,14 @@
+// `import` brings another file's declarations into this one. Bare, it binds no name; with
+// `as X` it also binds that file's value as `X`.
+import "./imported.nxl"
+import "./imported.nxl" as facts
+
+// The standard library ships with the compiler. `import @std/x` brings its declarations
+// into scope; in an expression, `import(@std/x)` reads its value.
+let helpers = import(@std/nix)
+
+{
+  release = facts.release
+  compiled = import(./imported.nxl)
+  guarded = helpers.optional(true, "x")
+}

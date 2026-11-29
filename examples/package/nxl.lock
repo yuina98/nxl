@@ -1,0 +1,17 @@
+# nxl.lock (generated and maintained by nxl)
+version = 2
+
+[nodes."examples-from-source.src"]
+type = "url"
+nar_hash = "sha256-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="
+provenance = "./packages/development/tools/nxl/examples/package/track-source.nxl:37"
+
+[nodes."examples-tracked.archive"]
+type = "url"
+nar_hash = "sha256-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="
+provenance = "./packages/development/tools/nxl/examples/package/track.nxl:29"
+
+[nodes."examples-tracked.npmDepsHash"]
+type = "settled"
+value = "sha256-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="
+provenance = "examples/package/track.nxl:39"

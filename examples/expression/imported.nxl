@@ -1,0 +1,5 @@
+// The value `paths.nxl` names relatively and through interpolation. It sits beside the file
+// that reads it, so `./imported.nxl` and `./${name}.nxl` are the same path.
+{
+  name = "imported"
+}

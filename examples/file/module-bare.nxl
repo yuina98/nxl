@@ -1,0 +1,5 @@
+// A placed head without a parameter list: the body reads no injected name, so the
+// generated module takes none it does not use.
+module examples.heads.bare {
+  emit examples.heads.bare.enable = true
+}

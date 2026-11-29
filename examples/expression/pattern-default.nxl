@@ -1,0 +1,8 @@
+// A record pattern gives a field a default with `?`; a field the caller leaves out reads
+// the default. A list position has no default, so every position it names is required.
+let withDefault = ({ a, b ? 1 }) => a + b
+
+{
+  one = withDefault({ a = 1 })
+  two = withDefault({ a = 1, b = 5 })
+}

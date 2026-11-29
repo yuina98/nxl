@@ -1,0 +1,32 @@
+// The part of the target language's standard library a body calls by name.
+//
+// A body writes `emit` and the compiler writes `mkIf`; what a *person* writes is this
+// record. Every member takes `lib` first, because a caller in a module or a package body
+// has it as a parameter and nothing else supplies it.
+//
+// The file is a value, so reading it is an ordinary `import(@std/nix)`: the compiler
+// compiles it once and the generated expression holds a select into it.
+
+{
+  /// The value is used only when nothing else writes the path.
+  mkDefault = (lib, value) => lib.mkDefault(value)
+
+  /// The value wins over everything else written at the path.
+  mkForce = (lib, value) => lib.mkForce(value)
+
+  /// The path is written only when the condition holds at evaluation time. A body that
+  /// guards its own writes gets the same shape from an `if`, without naming the helper.
+  mkIf = (lib, condition, value) => lib.mkIf(condition, value)
+
+  /// A list of one when the condition holds, and the empty list otherwise.
+  optional = (condition, value) => if condition { [ value ] } else { [ ] }
+
+  /// The attribute set when the condition holds, and the empty one otherwise.
+  optionalAttrs = (condition, attrs) => if condition { attrs } else { { } }
+
+  /// The programs a list of packages provides, as one `PATH` entry.
+  makeBinPath = (lib, packages) => lib.makeBinPath(packages)
+
+  /// The version string of a derivation the body holds.
+  versionOf = (lib, package) => lib.getVersion(package)
+}

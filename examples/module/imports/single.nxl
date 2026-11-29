@@ -1,0 +1,4 @@
+// A single file is accepted where a list is.
+module() {
+  emit examples.module.imports.single = true
+}

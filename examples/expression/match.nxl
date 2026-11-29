@@ -1,0 +1,15 @@
+// `match` dispatches a variant and has to name every member. A record payload binds its
+// fields in the arm; a positional payload binds one name.
+type Backend = variant { sqlite, postgres { host: Str, port: Int }, mysql(Str) }
+
+let describe = (backend: Backend) => match backend {
+  sqlite => "sqlite3"
+  postgres({ host, port }) => "postgresql://${host}:${toString(port)}"
+  mysql(socket) => "mysql://${socket}"
+}
+
+{
+  sqlite = describe(sqlite)
+  postgres = describe(postgres({ host = "db.lan", port = 5432 }))
+  mysql = describe(mysql("/run/mysqld.sock"))
+}

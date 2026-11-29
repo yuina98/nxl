@@ -1,0 +1,12 @@
+// Patterns nest and rename wherever one is allowed: a field is renamed with `{ x: y }`,
+// and a field that is itself a record or a list is opened in place.
+let rename = ({ x: y }) => y
+let nested = ({ point: { x, y } }) => x + y
+let listInRecord = ({ list: [ head, tail ] }) => head
+let value = { point = { x = 1, y = 2 }, list = [ 3, 4 ] }
+
+{
+  rename = rename({ x = "v" })
+  nested = nested(value)
+  head = listInRecord(value)
+}

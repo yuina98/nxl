@@ -1,0 +1,8 @@
+// A function type is an option type: the product is a chain of `types.functionTo`, so Nix
+// checks the number of parameters, and the return type is the last one.
+module(config, lib, ...) examples.types.function {
+  options {
+    callback: (a: Int) -> Str = (x => "y")
+    multi: (a: Int, b: Str) -> Str = (x, y) => y
+  }
+}

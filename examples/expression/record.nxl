@@ -1,0 +1,14 @@
+// A record's keys are names, dotted paths, quoted strings or computed segments. `&` merges
+// two records with the right side winning, and a bare name is short for itself.
+let defaults = { retries = 3, timeout = 30 }
+let settings = defaults & { timeout = 60, verbose = false }
+let name = "demo"
+
+{
+  settings
+  dotted = { server.DOMAIN = "host1.lan", server.port = 3002 }
+  quoted = { "org/gnome" = { } }
+  punned = { settings }
+  computed = { ${name} = true }
+  hasVerbose = settings ? verbose
+}

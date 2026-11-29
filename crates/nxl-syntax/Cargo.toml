@@ -1,0 +1,13 @@
+[package]
+name = "nxl-syntax"
+description = "Lexer, parser and CST for the NXL surface language"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+rowan = "0.15"
+nxl-diagnostics = { path = "../nxl-diagnostics" }
+
+[lints.rust]
+unsafe_code = "forbid"

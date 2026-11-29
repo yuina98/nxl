@@ -1,0 +1,18 @@
+[package]
+name = "nxl-driver"
+description = "Walking a path and compiling what it holds"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+nxl-diagnostics = { path = "../nxl-diagnostics" }
+nxl-elab = { path = "../nxl-elab" }
+nxl-lock = { path = "../nxl-lock" }
+nxl-nix = { path = "../nxl-nix" }
+nxl-core = { path = "../nxl-core" }
+nxl-normal = { path = "../nxl-normal" }
+nxl-std = { path = "../nxl-std" }
+nxl-syntax = { path = "../nxl-syntax" }
+ignore = "0.4"
+serde_json = "1"

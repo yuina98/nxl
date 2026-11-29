@@ -1,0 +1,51 @@
+// `track(literal) { provider = … }` declares where a version, a commit or a build-time value
+// comes from. The literal is the answer, or the range the provider resolves; `@inline` keeps
+// that answer in the source, so the source is the pin and no lock node is needed.
+// Every tracked value here is `@frozen` beside its `@inline`: the examples are documentation,
+// so a repository-wide `nxl update` must not chase example URLs. A package that wants its
+// versions moved drops `@frozen` and keeps `@inline`.
+package examples-tracked<Sys: BuildEnv> {
+  let release = @frozen @inline track("1.4.2") {
+    provider = githubReleases {
+      owner = "example"
+      repo = "examples-tracked"
+    }
+  }
+
+  version = release
+
+  // `@witness("id")` names the lock node the value would use; the two-argument form is
+  // itself the probe. The source writes no hash, so the node named here is where the fetch
+  // takes it from.
+  src = @witness("examples-tracked.archive") fetchGitHub {
+    owner = "example"
+    repo = "examples-tracked"
+    rev = @frozen @inline track("e2ec7b39d6aece630e38554de8412782dc901578") {
+      provider = githubBranchHead {
+        owner = "example"
+        repo = "examples-tracked"
+        branch = "main"
+      }
+    }
+  }
+
+  meta {
+    description = "A package whose version and commit are tracked in the source"
+  }
+
+  // A value only a build can answer. Without a lock node the product carries `lib.fakeHash`
+  // and `nxl check` warns; the node beside this package is what `nxl lock` writes.
+  build {
+    npmDepsHash = fromBuild
+  }
+
+  // `@frozen` declares a tracked value that `nxl update` leaves alone.
+  let pinned = @frozen track("0.9.0") {
+    provider = gitTags {
+      url = "https://example.org/examples-tracked.git"
+      tagPattern = "v(?<ver>.*)"
+    }
+  }
+
+  build.upstreamVersion = pinned
+}

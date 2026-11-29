@@ -1,0 +1,10 @@
+// The module `homeUsers` mounts in `nixos.nxl`. It is written here rather than read out of
+// this repository, so the example carries the home it mounts.
+module(config, lib, ...) examples.flake.homeModule {
+  options {
+    /// The name the home is shown under.
+    label: Str = "alice"
+  }
+
+  emit label = "alice"
+}

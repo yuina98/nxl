@@ -1,0 +1,29 @@
+// A Python package built through `python3Packages`, with the check switches a package
+// sometimes needs to turn off.
+module PythonBuilder<Sys: BuildEnv> {
+  options {
+    /// Whether to run the package's own tests.
+    doCheck: Bool = true
+
+    /// Whether to check that runtime dependencies are declared.
+    dontCheckRuntimeDeps: Bool = false
+
+    /// The package format the build reads (`setuptools`, `pyproject`, …).
+    format: ?Str = null
+
+    /// Extra build inputs of the package.
+    nativeBuildInputs: [Derivation] = []
+
+    /// Extra runtime dependencies of the package.
+    propagatedBuildInputs: [Derivation] = []
+  }
+
+  builder = python3Packages.buildPythonPackage
+  build {
+    doCheck = doCheck
+    dontCheckRuntimeDeps = dontCheckRuntimeDeps
+    format = format
+    nativeBuildInputs = nativeBuildInputs
+    propagatedBuildInputs = propagatedBuildInputs
+  }
+}

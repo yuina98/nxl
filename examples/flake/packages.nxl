@@ -1,0 +1,44 @@
+// `export packages` builds the package outputs from the tree. The path is the glob whose
+// directories the engine reads, `env` is the set the packages are built in, and the rest
+// names what the export derives. This example carries no package tree, so the export is
+// read and never built.
+flake {
+  inputs {
+    shared nixpkgs = "github:nixos/nixpkgs/nixos-26.11"
+    isolated nixpkgs-unstable = "github:nixos/nixpkgs/nixos-unstable"
+    source systems = raw("github:nix-systems/default")
+  }
+
+  let MainEnv = env {
+    base = inputs.nixpkgs
+    overlays = [ self.repoOverlay ]
+  }
+
+  let UnstableEnv = env {
+    base = inputs.nixpkgs-unstable
+  }
+
+  description = "the packages this tree publishes"
+  systems = import(inputs.systems)
+
+  export packages from ./packages/** {
+    env = MainEnv
+
+    // A package that writes `Unstable.foo` reads this set, which is passed whole.
+    bind environments {
+      Unstable = UnstableEnv
+    }
+
+    // A test each package carries becomes `checks.<package>-<name>`.
+    derive checks = true
+    checkName = "{package}-{check}"
+
+    // One shell per package, built from the dependencies plus `deps.dev`.
+    derive devShells = true
+
+    // A name the export leaves out of the overlay. `overlay = false` would leave
+    // `overlays.default` out of the outputs as well.
+    exclude = [ "examples-deps" ]
+    overlay = true
+  }
+}

@@ -1,0 +1,23 @@
+// `darwin(system) { … }` is the third constructor: its product is `darwinSystem`, not a
+// home-manager configuration, and it takes the same body a host takes.
+flake {
+  inputs {
+    shared nixpkgs = "github:nixos/nixpkgs/nixos-26.11"
+    flake nix-darwin = "github:nix-darwin/nix-darwin"
+  }
+
+  let MainEnv = env {
+    base = inputs.nixpkgs
+  }
+
+  description = "the machines a flake builds with nix-darwin"
+  systems = [ "aarch64-darwin" ]
+
+  export darwinConfigurations {
+    mac = darwin("aarch64-darwin") {
+      env = MainEnv
+      args { hostName = "mac" }
+      emit networking.hostName = "mac"
+    }
+  }
+}

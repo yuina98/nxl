@@ -1,0 +1,23 @@
+// The compiler as a flake of its own: the folder is all a consumer needs, and the package
+// table is the one `default.nxl` declares.
+flake {
+  inputs {
+    shared nixpkgs = "github:nixos/nixpkgs/nixos-26.11"
+  }
+
+  let MainEnv = env {
+    base = inputs.nixpkgs
+    overlays = [ self.repoOverlay ]
+  }
+
+  description = "Compile NXL declarations of options, modules and packages into Nix modules"
+  systems = [ "x86_64-linux" "aarch64-linux" ]
+
+  export packages from ./** {
+    env = MainEnv
+    derive checks = true
+    derive devShells = true
+    // The tour's packages are documentation; the folder publishes the compiler alone.
+    exclude = [ "examples-.*" ]
+  }
+}

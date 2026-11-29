@@ -1,0 +1,6 @@
+// A file that holds no declaration is the value of its one expression: `nxl compile`
+// writes exactly that expression, and nothing wraps it.
+let name = "file-value"
+let inputs = [ ./imported.nxl ]
+
+{ name inputs }

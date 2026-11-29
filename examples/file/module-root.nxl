@@ -1,0 +1,11 @@
+// `module() { }` places the module at the root of the configuration tree, where the
+// module's options are the tree's own paths.
+module() {
+  options {
+    examples.heads.root {
+      enable: Bool = false
+    }
+  }
+
+  emit examples.heads.root.enable = true
+}

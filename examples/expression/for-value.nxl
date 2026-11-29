@@ -1,0 +1,6 @@
+// `for` builds a list, the body written once per element. The name it binds takes the same
+// patterns a `let` does.
+let doubled = for n in [ 1, 2, 3 ] { n * 2 }
+let names = for { name } in [ { name = "a" }, { name = "b" } ] { name }
+
+{ doubled names }

@@ -1,0 +1,11 @@
+// A path is one lexical unit and may interpolate. `@/` is the tree the command runs in,
+// so a file deep in the tree names a shared file without counting `..`.
+let name = "imported"
+
+{
+  relative = ./imported.nxl
+  sibling = ../file/imported.nxl
+  absolute = /etc/os-release
+  interpolated = ./${name}.nxl
+  fromRoot = @/examples/file/imported.nxl
+}

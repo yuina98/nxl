@@ -1,0 +1,28 @@
+// A function type records the effects it may have, and the row is an upper bound: a body
+// that does less is a subtype. A row of `Empty` says the body does nothing at all.
+interface Job {
+  write: (name: Str) -> Unit ! Config
+  check: (ok: Bool) -> Unit ! Fail
+  pure: (n: Int) -> Int ! Empty
+}
+
+let Nixos: Job = {
+  write = (name) => { emit examples.types.effects.written = name }
+  check = (ok) => { assert ok else "the job failed" }
+  pure = (n) => n + 1
+}
+
+// A `let`-bound function whose row is exactly `Config` is placed like an `emit` when it is
+// called from a statement, so the write lands where the call stands.
+let write: (name: Str) -> Unit ! Config = name => { emit examples.types.effects.called = name }
+
+module(config, lib, ...) examples.types.effects {
+  options {
+    hook: (x: Int) -> Str ! Fail | Config = x => "y"
+  }
+
+  write("inlined")
+  Nixos.write("adapter")
+  Nixos.check(true)
+  emit examples.types.effects.count = Nixos.pure(1)
+}

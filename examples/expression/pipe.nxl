@@ -1,0 +1,17 @@
+// `pipe value { … }` writes the `|>` chain one step per line: the value goes through each
+// step in turn, and `_` stands for it where a function wants it somewhere else.
+let tools = [ "ripgrep", "fd", "jq" ]
+
+let upper = tools |> builtins.filter(name => name != "fd") |> builtins.map(name => name + "!")
+
+let stepped = pipe tools {
+  builtins.filter(name => name != "jq")
+  builtins.map(name => name + "!")
+}
+
+let placed = pipe tools {
+  builtins.elem(_, [ "fd" ])
+  builtins.length
+}
+
+{ upper stepped placed }

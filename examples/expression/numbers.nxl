@@ -1,0 +1,14 @@
+// Integers have four spellings, and `_` groups digits between two of them. The base is a
+// spelling only: the product writes decimal. Floats are decimal, with a fraction or an
+// exponent. Booleans and `null` are literals too.
+{
+  decimal = 1_000
+  hex = 0x1f
+  octal = 0o17
+  binary = 0b1010_1010
+  float = 2.5
+  exponent = 1.5e3
+  yes = true
+  no = false
+  nothing = null
+}

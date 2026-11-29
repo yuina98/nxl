@@ -1,0 +1,18 @@
+// An interface names the operations a host provides and an abstract type the
+// implementation decides. An annotated record is checked against it once, member by
+// member; the `type` member substitutes for the abstract one at the calls.
+interface Backend {
+  type Connection
+
+  describe: (connection: Connection) -> Str
+}
+
+let Postgres: Backend = {
+  type Connection = { host: Str, port: Port }
+
+  describe = connection => "postgres://${connection.host}:${toString(connection.port)}"
+}
+
+{
+  example = Postgres.describe({ host = "db.lan", port = 5432 })
+}

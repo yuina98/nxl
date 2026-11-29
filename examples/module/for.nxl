@@ -1,0 +1,9 @@
+// A `for` in a module body is expanded while compiling: its body is written once per
+// element, so the source has to be a literal list or a `let` bound to one.
+module(config, lib, ...) examples.module.for {
+  options { ports: [Port] = [ ] }
+
+  for port in [ 3002, 3003 ] {
+    emit examples.module.for.ports += [ port ]
+  }
+}

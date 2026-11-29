@@ -1,0 +1,42 @@
+// What a builder is, stated in the language rather than in the compiler.
+//
+// A package body writes what it needs, what its phases do and what its metadata says; the
+// value those writes make is handed to a builder, and the builder decides how a derivation
+// comes out of it. The interface is the contract: a builder is the two operations a package
+// lowering needs, so a new builder is a record away and no compiler change.
+//
+// A mixin names its builder with `builder <expression>`: what it names must be a record of
+// these two, and the lowering calls the one the body needs.
+
+interface DerivationBuilder {
+  /// The value a body's writes make, before any builder sees it.
+  type Spec
+  /// The derivation a body builds.
+  type Output
+  /// `build(spec)`: the derivation the writes describe.
+  build: (spec: Spec) -> Output
+  /// `override(base, patch)`: the same derivation with one more layer of writes on it,
+  /// which is what a `from` clause states.
+  override: (base: Dynamic, patch: Spec) -> Output
+}
+
+/// The builder the lowering makes when a body names none, stated as a record so a mixin can
+/// name it and a project can replace it.
+///
+/// The ascription is what says the value is a record rather than a function: the lowering
+/// calls `build` on a builder it can see the shape of, and applies anything else.
+///
+/// ```nxl
+/// import @std/pkg
+///
+/// package tool<Sys: BuildEnv> {
+///   builder = stdenvBuilder(Sys) :: DerivationBuilder
+///   …
+/// }
+/// ```
+{
+  stdenvBuilder = (pkgs) => {
+    build = (spec) => pkgs.stdenv.mkDerivation(spec)
+    override = (base, patch) => base.overrideAttrs(_old => patch)
+  }
+}

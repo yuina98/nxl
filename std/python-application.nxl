@@ -1,0 +1,30 @@
+// A Python program, built through `python3Packages.buildPythonApplication`: the entry points
+// it declares are wrapped around the interpreter the build selected, so the command runs
+// against the tree it was built against rather than whatever `python3` is on `PATH`.
+module PythonApplicationBuilder<Sys: BuildEnv> {
+  options {
+    /// Whether to run the program's own tests.
+    doCheck: Bool = true
+
+    /// Whether to check that runtime dependencies are declared.
+    dontCheckRuntimeDeps: Bool = false
+
+    /// The package format the build reads (`setuptools`, `pyproject`, …).
+    format: ?Str = null
+
+    /// Extra build inputs of the program.
+    nativeBuildInputs: [Derivation] = []
+
+    /// Extra runtime dependencies of the program.
+    propagatedBuildInputs: [Derivation] = []
+  }
+
+  builder = python3Packages.buildPythonApplication
+  build {
+    doCheck = doCheck
+    dontCheckRuntimeDeps = dontCheckRuntimeDeps
+    format = format
+    nativeBuildInputs = nativeBuildInputs
+    propagatedBuildInputs = propagatedBuildInputs
+  }
+}

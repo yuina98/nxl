@@ -1,0 +1,13 @@
+// A patch is one file, or a directory whose `series` lists the files in the order they are
+// applied. Both forms reach the derivation as plain paths.
+package examples-patches<Sys: BuildEnv> {
+  version = "1.0.0"
+  src = ./.
+
+  meta {
+    description = "A package with one patch and one patch directory"
+  }
+
+  build.patches = [ ./patches/first.patch ]
+  build.patches += [ ./patches/each ]
+}

@@ -1,0 +1,11 @@
+// A package is one block. The head names it and the environment it is built in: `Sys.foo`
+// becomes the `foo` argument that `callPackage` fills, so nothing is read out of a global.
+package examples-head<Sys: BuildEnv> {
+  version = "1.0.0"
+  src = ./.
+
+  meta {
+    description = "The smallest package the packaging language writes"
+    license = lib.licenses.mit
+  }
+}

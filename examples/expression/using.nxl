@@ -1,0 +1,6 @@
+// `using scope body` resolves the body's free names as members of the scope. A list of
+// names becomes the list of that scope's members.
+let scope = { rg = "ripgrep", fd = "fd" }
+let tools = using scope [ rg, fd ]
+
+{ tools }

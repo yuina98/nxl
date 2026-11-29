@@ -1,0 +1,28 @@
+// An interface, the adapter that implements it for NixOS, and one template written against
+// the interface. `emit Host.op(…)` inlines the adapter's body at the call, so the product
+// holds the write and not a function call.
+interface ServiceHost {
+  openPort: (port: Port, note: Str) -> Unit ! Config
+  unit: (name: Str, script: Str) -> Unit ! Config
+}
+
+let NixosHost: ServiceHost = {
+  openPort = (port, note) => {
+    emit networking.firewall.allowedTCPPorts += [ port ]
+  }
+
+  unit = (name, script) => {
+    emit systemd.services.${name}.script = script
+  }
+}
+
+module App<Host: ServiceHost> {
+  options { port: Port = 3002 }
+
+  emit Host.unit("demo", "demo serve --port ${toString(port)}")
+  emit Host.openPort(port, "the demo's listener")
+}
+
+module(config, lib, ...) examples.module.adapter {
+  use App<NixosHost> { port = 3002 }
+}

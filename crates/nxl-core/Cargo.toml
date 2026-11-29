@@ -1,0 +1,8 @@
+[package]
+name = "nxl-core"
+description = "Core types, rows, stages and the Unit semilattice"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]

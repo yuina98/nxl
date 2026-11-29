@@ -1,0 +1,11 @@
+// The mixin `mixin.nxl` uses: a module written for a package, whose `options` are the fields
+// the use site passes and whose `deps` and `build` are packaging items.
+module ConfigureMixin<Sys: BuildEnv> {
+  options {
+    /// Flags for the configure step.
+    flags: [Str] = []
+  }
+
+  deps.tool = [ Sys.cmake Sys.ninja ]
+  build.cmakeFlags = flags
+}

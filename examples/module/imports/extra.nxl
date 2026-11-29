@@ -1,0 +1,4 @@
+// The second entry of the `imports` list.
+module() {
+  emit examples.module.imports.extra = true
+}

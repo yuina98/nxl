@@ -1,0 +1,54 @@
+// The compiler's own build stays written out: the binary the workspace produces is the one
+// in crates/nxl-cli.
+package nxl<Sys: BuildEnv> {
+  // The crate's version is the compiler's: `cargo` prints it for `nxl --version`, and the
+  // package states the same number here rather than a second copy of it. The binding is not
+  // named `cargo` — the tests below name the package that way.
+  let manifest = builtins.fromTOML(builtins.readFile(./Cargo.toml))
+  version = manifest.workspace.package.version
+
+  src = ./.
+  meta {
+    description = "Compile NXL declarations of options, modules and packages into Nix modules"
+    license = lib.licenses.mit
+    mainProgram = "nxl"
+    platforms = lib.platforms.unix
+  }
+
+  // `nxl update` asks the remote for tags and reads a file at a commit through `curl`, so git
+  // and curl are on the wrapped PATH.
+  deps.path = [ Sys.git Sys.curl ]
+
+  build {
+    cargoLock = { lockFile = ./Cargo.lock }
+  }
+
+  use @std/cargo { }
+
+  // The compiler's check, declared here so the flake exports it as `checks.<system>.nxl-rust`:
+  // a package body of its own, lent `<package>-<test>` as its derivation's name.
+  tests {
+    // `cargo test --workspace`, in a build of its own because building the compiler does not
+    // run it: a failing test should not keep the binary every consumer reads from existing.
+    // The crates are vendored from the same lock the build uses.
+    // The test lends its name: the derivation is `nxl-rust`, the name the check is exported
+    // under.
+    rust = package {
+      src = ./.
+      deps.tool = [
+        Sys.cargo
+        Sys.rustc
+        Sys.git
+        Sys.rustPlatform.cargoSetupHook
+      ]
+      build {
+        cargoDeps = Sys.rustPlatform.importCargoLock { lockFile = ./Cargo.lock }
+        CARGO_HOME = "$TMPDIR/cargo"
+      }
+      phase build {
+        run "export HOME=$TMPDIR"
+        run "cargo test --workspace --offline"
+      }
+    }
+  }
+}

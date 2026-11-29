@@ -1,0 +1,26 @@
+// A .NET project: `buildDotnetModule`, which restores the NuGet graph and publishes the
+// project, plus the hash that pins that graph.
+module DotnetBuilder<Sys: BuildEnv> {
+  options {
+    /// Hash of the NuGet graph the project restores; the lock records the witness it is taken
+    /// from, and `nxl lock` settles it.
+    nugetDeps: ?Str = fromBuild
+
+    /// The project file to publish, when the directory holds more than one.
+    projectFile: ?Str = null
+
+    /// The binaries to install to `$out/bin`, relative to the publish directory.
+    executables: [Str] = []
+
+    /// Flags for every `dotnet` call.
+    dotnetFlags: [Str] = []
+  }
+
+  builder = buildDotnetModule
+  build {
+    nugetDeps = nugetDeps
+    projectFile = projectFile
+    executables = executables
+    dotnetFlags = dotnetFlags
+  }
+}

@@ -1,0 +1,10 @@
+// `self.x` reads this module's own option, written as `cfg.x` in the product: the module's
+// path is not repeated, and a name that is not one of its options is reported.
+module(config, lib, ...) examples.module.self {
+  options { dataDir: Path = "/var/lib/example" }
+
+  emit examples.module.self.copy = "${self.dataDir}"
+  emit examples.module.self.nested = {
+    length = builtins.stringLength("${self.dataDir}")
+  }
+}

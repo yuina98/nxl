@@ -1,0 +1,11 @@
+// A Perl module built by `Module::Build`, which is what `perlPackages.buildPerlModule` writes
+// the three phases for.
+module PerlBuilder<Sys: BuildEnv> {
+  options {
+    /// Whether to run the module's own tests.
+    doCheck: Bool = true
+  }
+
+  builder = perlPackages.buildPerlModule
+  build { doCheck = doCheck }
+}

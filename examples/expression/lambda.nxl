@@ -1,0 +1,18 @@
+// A lambda takes one parameter or a pattern. A record pattern needs parentheses, `...`
+// drops the fields it does not name, and `?` gives a field a default.
+let double = n => n * 2
+let add = (a, b) => a + b
+let nameOf = ({ name, ... }) => name
+let withDefault = ({ a, b ? 1 }) => a + b
+let typed = (port: Port) => port
+let id = x => x
+
+{
+  double = double(2)
+  add = add(1, 2)
+  name = nameOf({ name = "demo", other = 1 })
+  withDefault = withDefault({ a = 1 })
+  typed = typed(8080)
+  int = id(1)
+  text = id("one")
+}

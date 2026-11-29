@@ -1,0 +1,24 @@
+[workspace]
+resolver = "3"
+members = [
+    "crates/nxl-diagnostics",
+    "crates/nxl-syntax",
+    "crates/nxl-core",
+    "crates/nxl-std",
+    "crates/nxl-elab",
+    "crates/nxl-nix",
+    "crates/nxl-normal",
+    "crates/nxl-lock",
+    "crates/nxl-update",
+    "crates/nxl-cli",
+    "crates/nxl-driver",
+    "crates/nxl-fmt",
+    "crates/nxl-lsp",
+]
+
+[workspace.package]
+# The compiler's version. `default.nxl` reads it from here, so the package, the binary's
+# `--version` and the crates cannot drift apart.
+version = "0.2.0"
+edition = "2024"
+license = "MIT"

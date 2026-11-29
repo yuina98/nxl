@@ -1,0 +1,8 @@
+// `imports` adds modules to the product's own import list. `mount` takes every `.nxl` under a
+// directory, so the product lists those files and never a glob.
+module(config, lib, ...) examples.module.imports {
+  imports [ ./imports/base.nxl, ./imports/extra.nxl ]
+  imports ./imports/single.nxl
+
+  mount ./imports/mounted/**
+}

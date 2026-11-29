@@ -1,0 +1,28 @@
+// The Rust build: `rustPlatform.buildRustPackage` and the four attributes a package supplies.
+//
+// They belong here rather than in every package: a `cargo build` reads the same four, and a
+// package that leaves one at null says nothing about it, so nothing is written into the
+// derivation for it.
+module CargoBuilder<Sys: BuildEnv> {
+  options {
+    /// Hash of the vendored crate sources; the lock records the vendor witness it is taken from.
+    cargoHash: ?Str = null
+
+    /// A pre-fetched crate source tree, when it is itself a derivation.
+    cargoDeps: ?Derivation = null
+
+    /// Flags for `cargo build`.
+    cargoBuildFlags: [Str] = []
+
+    /// Cargo features to build.
+    buildFeatures: [Str] = []
+  }
+
+  builder = rustPlatform.buildRustPackage
+  build {
+    cargoHash = cargoHash
+    cargoDeps = cargoDeps
+    cargoBuildFlags = cargoBuildFlags
+    buildFeatures = buildFeatures
+  }
+}

@@ -1,0 +1,18 @@
+package hello<Sys: BuildEnv> {
+  version = "0.1.0"
+  src = ./.
+
+  meta {
+    description = "A hello-world package written in NXL"
+    license = lib.licenses.mit
+    mainProgram = "hello"
+  }
+
+  build.dontBuild = true
+
+  phase install {
+    run "mkdir -p $out/bin"
+    run "printf '#!/bin/sh\necho hello\n' > $out/bin/hello"
+    run "chmod +x $out/bin/hello"
+  }
+}

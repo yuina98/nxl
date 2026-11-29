@@ -1,0 +1,14 @@
+// A mixin is a module written for a package: its `options` are the arguments the use site
+// passes, and its `deps`, `build` and `phase` are packaging items.
+package examples-mixin<Sys: BuildEnv> {
+  version = "1.0.0"
+  src = ./.
+
+  meta {
+    description = "A package built through a mixin written beside it"
+  }
+
+  use ./mixin/configure.nxl {
+    flags = [ "-DBUILD_TESTING=OFF" ]
+  }
+}

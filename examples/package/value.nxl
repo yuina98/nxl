@@ -1,0 +1,25 @@
+// A package body written where a value goes is the derivation it builds. It is published
+// nowhere and borrows nothing from its place, so it writes its own name and its own install
+// step, and the enclosing package hangs it off `passthru`.
+package examples-value<Sys: BuildEnv> {
+  version = "1.0.0"
+  src = ./.
+
+  meta {
+    description = "A package that carries a second derivation as a value"
+  }
+
+  passthru {
+    helper = package {
+      build.name = "examples-value-helper"
+      src = ./.
+      deps.tool = [ Sys.coreutils ]
+
+      phase build {
+        run "mkdir -p $out/bin"
+        run "printf '#!/bin/sh\necho helper\n' > $out/bin/helper"
+        run "chmod +x $out/bin/helper"
+      }
+    }
+  }
+}

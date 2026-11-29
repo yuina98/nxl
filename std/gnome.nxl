@@ -1,0 +1,20 @@
+// A GTK/GNOME application: the hook that wraps it (schemas, icons, the typelib path) and the
+// tools a Vala or introspection build reads.
+//
+// `wrapGAppsHook3` reaches the wrapper's environment at run time as well, so it is listed in
+// `deps.tool` here; a package's own `nativeBuildInputs` keeps whatever else it needs.
+module GnomeApplicationMixin<Sys: BuildEnv> {
+  options {
+    /// Whether the project builds Vala sources.
+    vala: Bool = false
+
+    /// Whether the project generates GObject introspection data.
+    introspection: Bool = false
+  }
+
+  deps.tool +=
+  [ Sys.wrapGAppsHook3 Sys.glib Sys.pkg-config ]
+  ++ (if vala { [ Sys.vala Sys.gettext ] } else { [ ] })
+  ++ (if introspection { [ Sys.gobject-introspection ] } else { [ ] })
+  deps.lib += [ Sys.glib ]
+}

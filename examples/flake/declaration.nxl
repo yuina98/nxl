@@ -1,0 +1,25 @@
+// The `flake { }` block itself: the inputs, the description, the systems the products are
+// expanded over, the helper `let` the exports read, and the `outputs` lambda. `inputs` and
+// `export` are only read inside this block.
+flake {
+  inputs {
+    shared nixpkgs = "github:nixos/nixpkgs/nixos-26.11"
+    source systems = raw("github:nix-systems/default")
+  }
+
+  description = "a flake written as one declaration"
+  systems = import(inputs.systems)
+
+  // A `let` of this block: an export reads it, and a product carries it.
+  let label = "host1"
+
+  export overlays {
+    default = final => prev => { name = label; }
+  }
+
+  // `outputs` is one lambda; without it the product is `inputs: inputs`.
+  outputs = inputs => {
+    formatter = inputs.nixpkgs.legacyPackages.x86_64-linux.nixfmt;
+    nixpkgs = inputs.nixpkgs;
+  }
+}

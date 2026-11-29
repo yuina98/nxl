@@ -1,0 +1,15 @@
+// A variant is a type: no payload is a tag, a record payload lays its fields beside the tag,
+// and `match` states every member. Here the option carries it and the write dispatches it.
+type Backend = variant { sqlite, postgres { host: Str, port: Port }, mysql(Str) }
+
+module(config, lib, ...) examples.types.variant {
+  options {
+    backend: Backend = sqlite
+  }
+
+  emit examples.types.variant.url = match backend {
+    sqlite => "sqlite3"
+    postgres({ host, port }) => "postgresql://${host}:${toString(port)}"
+    mysql(socket) => "mysql://${socket}"
+  }
+}

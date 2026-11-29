@@ -1,0 +1,25 @@
+// A Haskell package: `haskellPackages.mkDerivation`, whose dependency lists are Haskell
+// packages rather than derivations, so they stay the package's own writes.
+module HaskellBuilder<Sys: BuildEnv> {
+  options {
+    /// Whether the package installs a library.
+    isLibrary: Bool = true
+
+    /// Whether the package installs an executable.
+    isExecutable: Bool = false
+
+    /// The Haskell packages the library depends on.
+    libraryHaskellDepends: [Derivation] = []
+
+    /// The Haskell packages the executable depends on.
+    executableHaskellDepends: [Derivation] = []
+  }
+
+  builder = haskellPackages.mkDerivation
+  build {
+    isLibrary = isLibrary
+    isExecutable = isExecutable
+    libraryHaskellDepends = libraryHaskellDepends
+    executableHaskellDepends = executableHaskellDepends
+  }
+}

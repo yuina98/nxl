@@ -1,0 +1,18 @@
+// Autotools as the configure step of the default builder: the tools a `configure` script needs
+// to regenerate, and the flags it reads.
+//
+// A release tarball that already carries `configure` needs none of this; a tree taken from git
+// does, and `autoreconfHook` is what regenerates it before `configure` runs.
+module AutotoolsConfigureMixin<Sys: BuildEnv> {
+  options {
+    /// Flags for the configure step.
+    configureFlags: [Str] = []
+
+    /// Whether the tree has to be regenerated (`autoreconfHook`); a tarball with a `configure`
+    /// script sets this to false and saves the regeneration.
+    autoreconf: Bool = true
+  }
+
+  deps.tool += if autoreconf { [ Sys.autoreconfHook Sys.pkg-config ] } else { [ Sys.pkg-config ] }
+  build { configureFlags = configureFlags }
+}

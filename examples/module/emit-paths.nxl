@@ -1,0 +1,11 @@
+// A target whose first segment names a declared option is written under this module; any
+// other first segment is a path in the configuration tree.
+module(config, lib, ...) examples.module.emit-paths {
+  options { enable: Bool = false }
+
+  emit enable = true
+  emit examples.module.emit-paths.alsoHere = "the same place, written out"
+
+  emit networking.hostName = "host1"
+  emit services.demo.enable = false
+}

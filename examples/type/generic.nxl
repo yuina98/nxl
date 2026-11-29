@@ -1,0 +1,27 @@
+// A generic parameter carries a bound. The bound names the interface an adapter has to
+// satisfy, and `use` supplies that adapter. A type alias takes parameters too, so an
+// option's shape is written once and read by name.
+interface Scale {
+  grow: (n: Int) -> Int ! Empty
+}
+
+let Twice: Scale = {
+  grow = (n) => n * 2
+}
+
+type Pair<A, B> = { fst: A, snd: B }
+
+module Grow<G: Scale> {
+  options {
+    base: Int = 1
+    pair: Pair<Int, Str> = { fst = 1, snd = "x" }
+  }
+
+  emit examples.types.generic.value = G.grow(base)
+}
+
+module() {
+  use Grow<Twice> {
+    base = 21
+  }
+}

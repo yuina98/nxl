@@ -1,0 +1,30 @@
+// A pnpm project: the store `pnpm` installs from is fetched on its own and the config hook
+// hands it to every `pnpm` call, so the build itself needs no registry.
+//
+// The package states the tree (`source`) and writes its own phases: what a project builds and
+// where it puts it is the project's business, and the two hooks around a phase are already
+// written for it.
+module PnpmBuilder<Sys: BuildEnv> {
+  options {
+    /// The tree `pnpm` installs from: the source the project's lockfile sits in.
+    source: Derivation
+
+    /// The pnpm the project pins; it is a declared dependency, because a store fetched by one
+    /// version is not the one another reads.
+    pnpm: Derivation = Sys.pnpm_11
+
+    /// The version of the fetch format the store is made with.
+    fetcherVersion: Int = 4
+  }
+
+  deps.tool += [ Sys.nodejs pnpm Sys.pnpmConfigHook ]
+  build {
+    pnpmDeps = Sys.fetchPnpmDeps {
+      pname = pname
+      version = version
+      src = source
+      pnpm = pnpm
+      fetcherVersion = fetcherVersion
+    }
+  }
+}

@@ -1,0 +1,24 @@
+// A Ruby gem: `buildRubyGem`, which installs the gem and everything it depends on, and the
+// hash that pins the gem's source.
+//
+// The gem's name is its own — it is not always the package's `pname` — so it is an option
+// rather than something read off the body.
+module RubyGemBuilder<Sys: BuildEnv> {
+  options {
+    /// The gem's name, as rubygems.org spells it; the package's own name unless it differs.
+    gemName: ?Str = null
+
+    /// The source the gem is unpacked from; a gem from `rubygems.org` is fetched by the build.
+    source: ?Derivation = null
+
+    /// Hash of the gem's source; the lock records the witness it is taken from.
+    sha256: ?Str = fromBuild
+  }
+
+  builder = buildRubyGem
+  build {
+    gemName = gemName ?? pname
+    source = source
+    sha256 = sha256
+  }
+}

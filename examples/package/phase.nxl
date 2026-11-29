@@ -1,0 +1,25 @@
+// `phase` changes a build stage. A name that is not a hook replaces the stage with that name
+// and runs the stage's hook before and after the script; `raw` leaves the hooks out.
+package examples-phase<Sys: BuildEnv> {
+  version = "1.0.0"
+  src = ./.
+
+  meta {
+    description = "A package that replaces a stage and appends to a hook"
+  }
+
+  phase build {
+    run "make"
+  }
+
+  // `postInstall` is a hook the default install phase already calls, so appending a step
+  // here leaves `installPhase` alone.
+  phase postInstall.man {
+    run "install -Dm644 README.md $out/share/doc/examples-phase/README.md"
+  }
+
+  // A stage written `raw` is the script itself, with no `runHook` around it.
+  phase raw check {
+    run "true"
+  }
+}

@@ -1,0 +1,13 @@
+// The containers: `?T` is `nullOr`, `[T]` is `listOf`, and a Map is `attrsOf` with the
+// value type written into the product. `Attrs` says only that there are entries.
+module(config, lib, pkgs, ...) examples.types.container {
+  options {
+    maybe: ?Str = null
+    list: [Int] = [ ]
+    env: Map<Str, Str> = { }
+    lazy: LazyMap<Str, Int> = { }
+    free: Attrs = { }
+    nested: Map<Str, [Int]> = { }
+    shaped: Map<Str, Submodule { port: Port = 80 }> = { }
+  }
+}

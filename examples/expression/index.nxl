@@ -1,0 +1,7 @@
+// `xs[i]` is `builtins.elemAt`; `f(xs)[1]` indexes what the call returned.
+let xs = [ "a", "b", "c" ]
+let f = x => x
+let first = xs[0]
+let afterCall = f(xs)[1]
+
+{ first afterCall }

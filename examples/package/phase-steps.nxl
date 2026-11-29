@@ -1,0 +1,19 @@
+// Steps of one stage are ordered by `before` and `after`, not by the order they are written
+// in, and the product holds one script in that order.
+package examples-phase-steps<Sys: BuildEnv> {
+  version = "1.0.0"
+  src = ./.
+
+  meta {
+    description = "A package whose build steps name their order"
+  }
+
+  phase build.compile {
+    run "make -j$NIX_BUILD_CORES"
+    before "verify"
+  }
+
+  phase build.verify {
+    run "make check"
+  }
+}

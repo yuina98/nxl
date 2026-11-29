@@ -1,0 +1,456 @@
+// What a module mounted into a configuration may read without declaring it.
+//
+// The names a framework binds are not a property of the language: a NixOS module is handed
+// `osConfig` and `modulesPath`, a standalone Home Manager configuration is not. Each context
+// below states one such framework, and the compiler reads it by the slot it is mounted in
+// (`Context_nixosConfigurations` for `nixosConfigurations`, `Context_homeUsers` for a host's
+// Home Manager block). A module body that reads a name its context does not hold is reported
+// where the module is mounted, not left as a free variable in the generated file. A slot of
+// configurations with no context here is reported (`E0508`), so adding a framework is a type
+// in this file and nothing else.
+//
+// A context is a type rather than a value because the compiler asks about it while it is
+// compiling, before anything is evaluated.
+//
+// What stays in the compiler is the three spellings a constructor is written with (`host`,
+// `home`, `darwin`): the parser has to know a constructor's call from a call that takes a
+// record, and only the callee tells them apart. The rows below say what each spelling means.
+
+/// A module the NixOS module system evaluates.
+type Context_nixosConfigurations = {
+  config: Dynamic
+  lib: Dynamic
+  pkgs: Dynamic
+  inputs: Dynamic
+  osConfig: Dynamic
+  modulesPath: Dynamic
+}
+
+/// A module a standalone `homeManagerConfiguration` evaluates: there is no NixOS
+/// configuration behind it, so it cannot read one.
+type Context_homeConfigurations = {
+  config: Dynamic
+  lib: Dynamic
+  pkgs: Dynamic
+  inputs: Dynamic
+}
+
+/// A module Home Manager evaluates inside a NixOS configuration, where the host's own
+/// configuration is reachable.
+type Context_homeUsers = {
+  config: Dynamic
+  lib: Dynamic
+  pkgs: Dynamic
+  inputs: Dynamic
+  osConfig: Dynamic
+}
+
+/// A module a `darwinSystem` evaluates.
+type Context_darwinConfigurations = {
+  config: Dynamic
+  lib: Dynamic
+  pkgs: Dynamic
+  inputs: Dynamic
+}
+
+/// A module set with nothing around it: `lib.evalModules` and the names it hands a module,
+/// plus `inputs`, which `configuration` below passes to every framework it builds.
+type Context_evalModules = {
+  config: Dynamic
+  lib: Dynamic
+  pkgs: Dynamic
+  inputs: Dynamic
+}
+
+// The constructors a configuration export states, and what each one is made by.
+//
+// The compiler reads this before anything is evaluated, so the shape is literals: the flake
+// input the framework comes from, the function on its `lib`, the argument the package set
+// travels as, and whether the framework reads overlays from a module of its own.
+// The module that hands the packages to the module set, and the per-system module inside it.
+//
+// Two things the module set cannot do for itself: put the packages into every `pkgs` instance
+// it builds, and publish the checks those packages carry — `quickChecks` names them, and the
+// packages are the flake's, not the module set's.
+//
+// Both are lambdas returning a record, with the parts they read bound here: a block inside a
+// lambda holds statements, and a module is a record.
+
+// The functions the layers below are built with, written here rather than taken from a
+// package set: what a flake hands out is the compiler's to compute, so `export packages`
+// states no `lib` and a declaration stays a description of the repository.
+let matchAttrs = (pattern, attrs) =>
+builtins.all((name) =>
+  builtins.hasAttr(name, attrs) && (if builtins.isAttrs(pattern.${name}) {
+      builtins.isAttrs(attrs.${name}) && matchAttrs(pattern.${name}, attrs.${name})
+    } else {
+      pattern.${name} == attrs.${name}
+    }),
+  builtins.attrNames(pattern))
+
+// A platform pattern is a system name or a record of properties, the way `meta.platforms`
+// states one: `lib.platforms.unix` is a list of names, a hand-written pattern is a record.
+let platformMatch = (platform, pattern) =>
+if builtins.isString(pattern) {
+  (platform ? system) && pattern == platform.system
+} else if pattern ? parsed {
+  matchAttrs(pattern, platform)
+} else {
+  matchAttrs({ parsed = pattern }, platform)
+}
+
+// Which packages a system can build: `meta.platforms` says, `meta.badPlatforms` unsays.
+let availableOn = (platform, package) =>
+(!(package ? meta.platforms)
+  || builtins.any((pattern) => platformMatch(platform, pattern), package.meta.platforms))
+&& (!(package ? meta.badPlatforms)
+  || !builtins.any((pattern) => platformMatch(platform, pattern), package.meta.badPlatforms))
+
+let prelude = {
+  fix = (function) => {
+    let fixed = function(fixed)
+    fixed
+  }
+
+  // An `exclude` entry is a pattern matched against the whole name, so one entry can keep a
+  // family of names out — the tour's `examples-*` — while a plain name still matches itself.
+  excluded = (patterns, name) =>
+  builtins.any((pattern) => builtins.match(pattern, name) != null, patterns)
+
+  filterAttrs = (predicate, set) =>
+  builtins.listToAttrs(builtins.concatMap(
+      (name) => if predicate(name, set.${name}) {
+        [ { name = name, value = set.${name} } ]
+      } else {
+        [ ]
+      },
+      builtins.attrNames(set)))
+
+  mapAttrs = (function, set) =>
+  builtins.listToAttrs(builtins.map(
+      (name) => { name = name, value = function(name, set.${name}) },
+      builtins.attrNames(set)))
+
+  mapAttrsToList = (function, set) =>
+  builtins.map((name) => function(name, set.${name}), builtins.attrNames(set))
+
+  genAttrs = (names, function) =>
+  builtins.listToAttrs(builtins.map(
+      (name) => { name = name, value = function(name) },
+      names))
+
+  nameValuePair = (name, value) => { name = name, value = value }
+
+  isDerivation = (value) => builtins.isAttrs(value) && (value.type ?? "") == "derivation"
+
+  // `callPackage`, as far as the package table needs it: the file is the function the bundle
+  // compiled, so it takes the arguments it names and the layer fills those names.
+  callPackageWith = (autoArgs, file, args) => {
+    let applied = builtins.intersectAttrs(builtins.functionArgs(file), autoArgs) & args
+    file(applied)
+  }
+}
+
+/// The checks one package carries, named the way the declaration names them.
+let checksOf = (parts, lib, built, name) => {
+  let value = built.${name}
+  if (value ? passthru) && (value.passthru ? tests) {
+    lib."mapAttrs'"((check, derivation) => lib.nameValuePair("${name}-${check}", derivation), lib.filterAttrs((_check, derivation) => lib.isDerivation(derivation), value.passthru.tests))
+  } else {
+    { }
+  }
+}
+
+let packageModule = (parts) => ({ lib, ... }) => ({
+    config = {
+      overlays = lib.mkAfter([ parts.repoOverlay ])
+      // The packages the library computed, by system, as a function: a check over one
+      // system's set reads it here rather than the flake's own output, and reading one
+      // system never forces another's.
+      repoPackagesOf = (system => parts.packages.${system})
+      // The checks a package's own tests carry, by system: the gate names them, and the
+      // export publishes them beside the module set's checks.
+      derivedChecksOf = (system =>
+        builtins."foldl'"(
+          (accumulated, name) => accumulated & checksOf(parts, lib, parts.packages.${system}, name),
+          { },
+          builtins.attrNames(parts.packages.${system})
+        ))
+    }
+  })
+
+{
+  constructors = {
+    host = {
+      input = "nixpkgs"
+      system = "nixosSystem"
+      package_set = "none"
+      args = "specialArgs"
+      overlays = "module"
+    }
+    home = {
+      input = "home-manager"
+      system = "homeManagerConfiguration"
+      package_set = "pkgs"
+      args = "extraSpecialArgs"
+      overlays = "none"
+    }
+    darwin = {
+      input = "nix-darwin"
+      system = "darwinSystem"
+      package_set = "none"
+      args = "specialArgs"
+      overlays = "module"
+    }
+  }
+
+  /// The slots a `export packages` declaration publishes, by the name the flake hands out.
+  /// `packages` is what the packages are built as, `dev_shells` and `checks` what is derived
+  /// from them, `overlay` where the repository's own layer is handed out, and `modules` the
+  /// name the module set's own output takes inside the expression.
+  export_slots = {
+    packages = "packages"
+    dev_shells = "devShells"
+    checks = "checks"
+    overlay = [ "overlays" "default" ]
+    modules = "moduleOutputs"
+  }
+
+  /// The name a derived check is published under when the declaration states none.
+  /// `{package}` and `{check}` are the two halves.
+  check_name = "{package}-{check}"
+
+  /// The module a NixOS host gains to run Home Manager inside it, where it sits in the
+  /// input, and the attribute its settings are written under.
+  home_users = {
+    input = "home-manager"
+    module = [ "nixosModules" "home-manager" ]
+    settings = "home-manager"
+  }
+
+  /// One configuration: the framework's own call, with the arguments the row describes.
+  ///
+  /// The row says which input the framework comes from, which function it is, whether the
+  /// package set travels as `pkgs` or as `system`, which argument the extra arguments take,
+  /// and whether overlays ride in a module of their own. What is placed is the same for every
+  /// framework: the package set the declaration named, the extra arguments with `inputs`
+  /// first, and the modules — the declaration's own, the layer's overlays, and the platform
+  /// the set was built for.
+  configuration = (parts) => {
+    let row = parts.row
+    let framework = builtins.getAttr(parts.row.input, parts.inputs)
+    let call = builtins.getAttr(row.system, framework.lib)
+    let instance = if parts.environment == null { null } else { parts.environment(parts.system) }
+    let platform = if row.package_set == "pkgs" || instance == null {
+      [ ]
+    } else {
+      [ { nixpkgs = { hostPlatform = parts.system, pkgs = instance } } ]
+    }
+    let overlays = if row.overlays == "none" || parts.overlays == [ ] {
+      [ ]
+    } else {
+      [ { nixpkgs = { overlays = parts.overlays } } ]
+    }
+    let placed = if row.package_set == "pkgs" {
+      if parts.environment == null { { } } else { { pkgs = instance } }
+    } else {
+      { system = parts.system }
+    }
+    call(placed & {
+        ${row.args} = { inputs = parts.inputs } & parts.special
+      } & {
+        modules = platform ++ overlays ++ parts.modules
+      })
+  }
+
+  /// What the declaration exports, joined with what the module set produced.
+  ///
+  /// A package set as a function of the system: the declaration's base, with its options and
+  /// the overlay chain it named.
+  environment = (parts) => (system) =>
+  import(parts.base)({
+      system = system
+      overlays = parts.overlays
+    } & if parts.config == null { { } } else { parts.config })
+
+  /// The layer the repository's packages build in, as a fixpoint: a package of this
+  /// repository may read another one of it, so the set is the fixed point of the layer
+  /// rather than a map over the table.
+  all = (parts) => (final, prev) => prelude.fix((self) => {
+      let system = final.stdenv.hostPlatform.system
+      let bound = builtins.mapAttrs((_name, value) => value(system), parts.bindings)
+      let scope = final & self & {
+        prev = parts.packagesEnvPrev(system)
+      } & bound
+      let one = (name) => if builtins.hasAttr(name, parts.table.keyed) {
+        builtins.getAttr(name, parts.table.files.${name}({ pkgs = final; }))
+      } else {
+        prelude.callPackageWith(scope, parts.table.files.${name}, { })
+      }
+      builtins.listToAttrs(builtins.map(
+          (name) => { name = name, value = one(name) },
+          builtins.attrNames(parts.table.files)))
+    })
+
+  /// The layer this repository's packages enter at: what `repoAll` built, minus the names it
+  /// takes from the layer below. A package that says `as overlay` replaces the upstream
+  /// attribute of its name, so it is published whatever the layer below holds.
+  overlay = (parts) => (final, prev) =>
+  prelude.filterAttrs(
+    (name, _package) =>
+    !(prelude.excluded(parts.excluded, name))
+    && (builtins.elem(name, parts.table.overlay) || !builtins.hasAttr(name, prev)),
+    parts.repoAll(final, prev))
+
+  /// The packages a system produces: what the module set publishes, joined with the
+  /// repository's own layer, with the ones the declaration excludes and the ones the system
+  /// cannot build left out.
+  packages = (parts) =>
+  prelude.genAttrs(parts.systems, (system) =>
+    (parts.moduleOutputs.packages.${system} ?? { }) & prelude.filterAttrs(
+      (name, value) =>
+      !(prelude.excluded(parts.excluded, name))
+      && prelude.isDerivation(value)
+      && availableOn((parts.packagesEnv(system)).stdenv.hostPlatform, value),
+      parts.repoAll(parts.packagesEnv(system), parts.packagesEnvPrev(system))))
+
+  /// The settings a NixOS host's `homeUsers` block contributes: the declaration's own options,
+  /// and the users as a record of their modules — written out for a literal name, paired from
+  /// the list a `for` walks for one the loop binds.
+  ///
+  /// Nothing is added to what the declaration writes: a setting such as `useGlobalPkgs` is the
+  /// declaration's, because whether the users share the host's package set is a decision about
+  /// that host, not about the language.
+  homeUsers = (parts) =>
+  parts.options & {
+    users = (if parts.loop == null { { } } else {
+        builtins.listToAttrs(builtins.map(
+            (user) => { name = user, value = parts.loop.imports },
+            parts.loop.source))
+      }) & parts.users
+  }
+
+  /// The module that hands the packages to the module set, stated at the top of this file.
+  packageModule = packageModule
+
+  /// The development shells: the ones the module set publishes, joined with one per package,
+  /// which adds the inputs a development shell needs but a build does not.
+  devShells = (parts) =>
+  prelude.genAttrs(parts.systems, (system) =>
+    (parts.moduleOutputs.devShells.${system} ?? { }) & prelude.mapAttrs(
+      (_name, package) => (parts.packagesEnv(system)).mkShell({
+          inputsFrom = [ package ]
+          buildInputs = package.passthru.devInputs ?? [ ]
+        }),
+      parts.packages.${system}))
+
+  /// The checks: what the module set contributes, joined with one entry per test a package
+  /// carries. The name a check is published under is the declaration's pattern, with the two
+  /// halves put in where it names them.
+  checks = (parts) =>
+  prelude.genAttrs(parts.systems, (system) =>
+    (parts.moduleOutputs.checks.${system} ?? { }) & builtins.listToAttrs(builtins.concatMap(
+        (name) => prelude.mapAttrsToList(
+          (check, value) => {
+            name = builtins.replaceStrings([ "{package}", "{check}" ], [ name, check ], parts.checkPattern)
+            value = value
+          },
+          parts.packages.${system}.${name}.passthru.tests ?? { }),
+        builtins.attrNames(parts.packages.${system}))))
+
+  /// One configuration: the framework's own call, with the arguments the row describes.
+  ///
+  /// The row says which input the framework comes from, which function it is, whether the
+  /// package set travels as `pkgs` or as `system`, which argument the extra arguments take,
+  /// and whether overlays ride in a module of their own. What is placed is the same for every
+  /// framework: the package set the declaration named, the extra arguments with `inputs`
+  /// first, and the modules — the declaration's own, the layer's overlays, and the platform
+  /// the set was built for.
+  configuration = (parts) => {
+    let row = parts.row
+    let framework = builtins.getAttr(parts.row.input, parts.inputs)
+    let call = builtins.getAttr(row.system, framework.lib)
+    let instance = if parts.environment == null { null } else { parts.environment(parts.system) }
+    let platform = if row.package_set == "pkgs" || instance == null {
+      [ ]
+    } else {
+      [ { nixpkgs = { hostPlatform = parts.system, pkgs = instance } } ]
+    }
+    let overlays = if row.overlays == "none" || parts.overlays == [ ] {
+      [ ]
+    } else {
+      [ { nixpkgs = { overlays = parts.overlays } } ]
+    }
+    let placed = if row.package_set == "pkgs" {
+      if parts.environment == null { { } } else { { pkgs = instance } }
+    } else {
+      { system = parts.system }
+    }
+    call(placed & {
+        ${row.args} = { inputs = parts.inputs } & parts.special
+      } & {
+        modules = platform ++ overlays ++ parts.modules
+      })
+  }
+
+  /// What the declaration exports, joined with what the module set produced.
+  ///
+  /// A slot that holds an attribute set adds to the one already there — `export overlays` adds
+  /// a layer beside the ones the module set publishes — and anything else replaces it. The
+  /// entries of a slot are written whole by the compiler: a `host(...)` call for a
+  /// configuration, the value a dotted `export <slot>.<name>` names.
+  exported = (parts) => {
+    // Written with `builtins` only: a declaration that names no inputs has no `lib` to read,
+    // and the merge must still work.
+    let of = (table) => (name) => table.${name} ?? { }
+    let gen = (systems) => (body) =>
+    builtins.listToAttrs(builtins.map((system => { name = system; value = body(system); }), systems))
+    // The checks each host states, by the system that host is built for. Only a host's
+    // `system` string is read to decide whether its set is wanted, so evaluating one
+    // architecture never forces another's configuration.
+    // A host states its own checks, and a declaration that writes the configuration slot
+    // rather than the host slot carries them on the entry itself: both are read, so a host
+    // reached either way contributes its set.
+    let host_values =
+    builtins.attrValues(parts.hosts ?? { })
+    ++ builtins.filter(entry => builtins.isAttrs(entry) && (entry ? checks))(builtins.attrValues(parts.slots.nixosConfigurations ?? { }))
+    let host_checks = (system) =>
+    builtins."foldl'"(
+      (accumulated, host) => if host.system == system { accumulated & host.checks } else { accumulated },
+      { },
+      host_values
+    )
+    // A slot keyed by system is joined per system: a host contributes
+    // `checks.<its system>.<name>`, the module set contributes the rest of that system, and
+    // both are entries of one slot. Every other slot is one value, and the declaration's
+    // replaces the module set's.
+    let per_system = [ "packages" "devShells" "checks" "apps" ]
+    // A host is a record — its `system`, its `configuration` and the checks it states — so a
+    // framework slot publishes each entry's configuration; a slot whose entries are
+    // configurations already passes through.
+    let frameworks = [ "nixosConfigurations" "homeConfigurations" "darwinConfigurations" ]
+    let unwrap = (entries) =>
+    builtins.mapAttrs(_ => entry => if builtins.isAttrs(entry) && (entry ? configuration) { entry.configuration } else { entry })(entries)
+    let merge = (slot, entries) => if builtins.elem(slot, per_system) && builtins.isAttrs(entries) {
+      gen(parts.systems)((system => (of(parts.outputs.${slot} ?? { })(system)) & (of(entries)(system))))
+    } else if builtins.isAttrs(entries) {
+      (parts.outputs.${slot} ?? { }) & (if builtins.elem(slot, frameworks) { unwrap(entries) } else { entries })
+    } else {
+      entries
+    }
+    let merged = parts.outputs & builtins.mapAttrs(merge, parts.slots)
+    // A host states checks of its own, and they are merged whether or not the declaration
+    // has a `checks` slot: the slot exists because a host has one.
+    merged & {
+      checks = gen(parts.systems)((system => (of(merged.checks ?? { })(system)) & (host_checks(system))))
+    }
+  }
+
+  /// A package set as a function of the system: the declaration's base, with its options and
+  /// the overlay chain it named.
+  environment = (parts) => (system) =>
+  import(parts.base)({
+      system = system
+      overlays = parts.overlays
+    } & if parts.config == null { { } } else { parts.config })
+}

@@ -1,0 +1,26 @@
+// The four shapes of `emit`: a value at a path, an append to a list, a record written under
+// a path, and a record spread into one write per key.
+module(config, lib, ...) examples.module.emit {
+  options {
+    enable: Bool = false
+    ports: [Port] = [ ]
+    settings: { name: Str = "x", label: Str = "y" }
+  }
+
+  emit enable = true
+  emit ports += [ 3002 ]
+  emit settings { name = "demo" }
+  emit {
+    examples.module.emit.extra = 1
+    examples.module.emit.spread = true
+  }
+
+  // A priority is Nix's own: `mkForce` wins over a plain write and
+  // `mkDefault` yields, so neither pair counts as two writes of one scalar — two plain
+  // writes would be reported.
+  emit examples.module.emit.forced = "written"
+  emit examples.module.emit.forced = lib.mkForce("forced")
+
+  emit examples.module.emit.yielded = "written"
+  emit examples.module.emit.yielded = lib.mkDefault("default")
+}

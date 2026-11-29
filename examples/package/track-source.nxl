@@ -1,0 +1,44 @@
+// A source can state its own version: `fromSourceJson` reads a JSON pointer out of the
+// fetched tree, and `fromSourceRegex` reads a POSIX pattern out of a file that is not JSON.
+// Both are `@inline` here, so the fetched commit and the version it carries stay together in
+// the source.
+// Every tracked value here is `@frozen` beside its `@inline`: the examples are documentation,
+// so a repository-wide `nxl update` must not chase example URLs. A package that wants its
+// versions moved drops `@frozen` and keeps `@inline`.
+package examples-from-source<Sys: BuildEnv> {
+  let release = @frozen @inline track("1.0.0") {
+    provider = fromSourceJson {
+      path = "package.json"
+      pointer = "/version"
+    }
+  }
+
+  let revision = @frozen @inline track("e2ec7b39d6aece630e38554de8412782dc901578") {
+    provider = githubBranchHead {
+      owner = "example"
+      repo = "examples-from-source"
+      branch = "main"
+    }
+  }
+
+  let upstream = @frozen @inline track("2.0.0") {
+    provider = fromSourceRegex {
+      path = "VERSION"
+      pattern = "([0-9.]+)"
+    }
+  }
+
+  version = release
+
+  src = fetchGitHub {
+    owner = "example"
+    repo = "examples-from-source"
+    rev = revision
+  }
+
+  meta {
+    description = "A package that reads its version out of the source it fetches"
+  }
+
+  build.upstreamVersion = upstream
+}

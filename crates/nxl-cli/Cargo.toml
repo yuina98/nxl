@@ -1,0 +1,25 @@
+[package]
+name = "nxl-cli"
+description = "The nxl command line"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[[bin]]
+name = "nxl"
+path = "src/main.rs"
+
+[dependencies]
+clap = { version = "4.5", features = ["derive"] }
+nxl-diagnostics = { path = "../nxl-diagnostics" }
+nxl-driver = { path = "../nxl-driver" }
+nxl-fmt = { path = "../nxl-fmt" }
+nxl-elab = { path = "../nxl-elab" }
+nxl-lock = { path = "../nxl-lock" }
+nxl-lsp = { path = "../nxl-lsp" }
+nxl-nix = { path = "../nxl-nix" }
+nxl-normal = { path = "../nxl-normal" }
+nxl-std = { path = "../nxl-std" }
+nxl-syntax = { path = "../nxl-syntax" }
+nxl-update = { path = "../nxl-update" }
+serde_json = "1"

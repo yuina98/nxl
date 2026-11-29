@@ -1,0 +1,9 @@
+[package]
+name = "nxl-fmt"
+description = "Reindenting .nxl without rewriting it"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+nxl-syntax = { path = "../nxl-syntax" }

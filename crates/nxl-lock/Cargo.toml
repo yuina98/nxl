@@ -1,0 +1,8 @@
+[package]
+name = "nxl-lock"
+description = "Read and write nxl.lock, the witness file beside a package"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]

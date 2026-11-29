@@ -1,0 +1,9 @@
+// A module-level assertion becomes an entry of `config.assertions`, with the condition and
+// the message the declaration states. A bare option name reads that option.
+module(config, lib, ...) examples.module.module-assert {
+  options {
+    port: Port = 3002
+  }
+
+  assert port > 1024 else "a low port needs a privilege this module does not have"
+}

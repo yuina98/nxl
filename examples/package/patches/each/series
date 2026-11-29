@@ -1,0 +1,3 @@
+# The order the patches of this directory are applied in. Blank lines and comments are
+# ignored.
+second.patch

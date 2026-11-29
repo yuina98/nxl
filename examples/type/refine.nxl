@@ -1,0 +1,16 @@
+// `T where φ` is a refinement. On a literal default it is decided while compiling; on a
+// value that is only known later it becomes the option's `apply`. `self` is the value, so a
+// comparison reads it directly and another option is read through `config`.
+module(config, lib, ...) examples.types.refine {
+  options {
+    port: Int where 1..65535 = 8080
+    name: Str where startsWith("a") && endsWith(".nix") = "a.nix"
+    short: Str where length <= 3 = "abc"
+    dataDir: Path where under("/var/lib") = "/var/lib/example"
+    levels: [Int] where all(1..10) = [ 1 2 3 ]
+    ordered: [Int] where sorted = [ 1 2 3 ]
+    channel: Str where matches /^[a-z]+$/ = "stable"
+    workers: Int where self > 0 && self < 10 = 4
+    settings: { port: Port = 80 } where self.port > 0 = { port = 8080 }
+  }
+}

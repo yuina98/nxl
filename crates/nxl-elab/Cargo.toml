@@ -1,0 +1,17 @@
+[package]
+name = "nxl-elab"
+description = "Resolution and type-directed elaboration of NXL into typed Core"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+nxl-core = { path = "../nxl-core" }
+nxl-diagnostics = { path = "../nxl-diagnostics" }
+nxl-std = { path = "../nxl-std" }
+nxl-lock = { path = "../nxl-lock" }
+nxl-syntax = { path = "../nxl-syntax" }
+regex = "1"
+
+[dev-dependencies]
+nxl-lock = { path = "../nxl-lock" }

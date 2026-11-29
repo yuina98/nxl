@@ -1,0 +1,30 @@
+// A builder a package can `use`, with the joins a `from` package needs written where the
+// adapter can see them.
+//
+// `overrideAttrs` replaces each attribute it names, so a package that states one description
+// would drop the licence the derivation underneath declares. Which attributes join, and how,
+// is the builder's business: the interface leaves the layer to whoever implements `override`.
+
+import @std/pkg
+
+module StdenvBuilder<Sys: BuildEnv> {
+  let joinLists = (old, patch) => (old ?? [ ]) ++ (patch ?? [ ])
+  let joinAttrs = (old, patch) => (old ?? { }) & (patch ?? { })
+
+  /// The record `DerivationBuilder` describes, over `Sys.stdenv`. A layer that reads the
+  /// derivation underneath is `overrideAttrs`, and the joins are the four stdenv states: the
+  /// metadata, the passthru, and the three input lists.
+  builder = ({
+      type Spec = Attrs
+      type Output = Derivation
+      build = (spec) => Sys.stdenv.mkDerivation(spec)
+      override = (base, patch) =>
+      base.overrideAttrs((old) => patch & {
+          meta = joinAttrs(old.meta, patch.meta)
+          passthru = joinAttrs(old.passthru, patch.passthru)
+          nativeBuildInputs = joinLists(old.nativeBuildInputs, patch.nativeBuildInputs)
+          buildInputs = joinLists(old.buildInputs, patch.buildInputs)
+          propagatedBuildInputs = joinLists(old.propagatedBuildInputs, patch.propagatedBuildInputs)
+        })
+    }) :: DerivationBuilder
+}

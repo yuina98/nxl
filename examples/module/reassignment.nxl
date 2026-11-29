@@ -1,0 +1,17 @@
+// `x = v` replaces a local this statement list declared with `let`; it is not a
+// declaration. Every version is written under a name of its own, so the reads before and
+// after it stay distinct in the product.
+module(config, lib, ...) examples.module.reassignment {
+  options { enable: Bool = false }
+
+  let flags = [ "--release" ]
+  emit examples.module.reassignment.buildFlags = flags
+  flags = flags ++ [ "--gpu" ]
+  emit examples.module.reassignment.runFlags = flags
+
+  // An `if` in statement position joins the version each branch leaves, so one read after
+  // it sees both.
+  let mode = "plain"
+  if enable { mode = "enabled" }
+  emit examples.module.reassignment.mode = mode
+}

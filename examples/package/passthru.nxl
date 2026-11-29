@@ -1,0 +1,16 @@
+// `passthru` hangs attributes off the derivation that the build itself does not read. The
+// derivation's `passthru.tests` is where the package's tests live, so a `passthru` that
+// writes it merges with the `tests` section.
+package examples-passthru<Sys: BuildEnv> {
+  version = "1.0.0"
+  src = ./.
+
+  meta {
+    description = "A package with attributes a consumer reads"
+  }
+
+  passthru {
+    tag = "v${version}"
+    withDocs = true
+  }
+}

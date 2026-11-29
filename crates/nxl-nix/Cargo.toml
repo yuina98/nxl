@@ -1,0 +1,6 @@
+[package]
+name = "nxl-nix"
+description = "The Nix expression IR and its printer"
+version.workspace = true
+edition.workspace = true
+license.workspace = true

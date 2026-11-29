@@ -1,0 +1,121 @@
+// The conventions `stdenv` builds by, as data the compiler reads.
+//
+// A package body states facts — it needs a tool, a phase installs a man page — and the
+// lowering turns them into the attributes `mkDerivation` expects. Which attribute a role
+// becomes, which hooks a phase calls, where a patch stack lists its patches: those are
+// stdenv's conventions, so they are stated here and the compiler reads them instead of
+// carrying a copy. Changing one is editing this file.
+//
+// Literals only: the compiler reads this record before anything is evaluated.
+
+{
+  /// The call a derivation is made by when the body names no builder, written as the path a
+  /// reader would name it by.
+  builder = [ "stdenv" "mkDerivation" ]
+
+  /// The attribute a `from` clause transforms a derivation through, and the one an `args`
+  /// entry of a `from` package sets.
+  override_attrs = "overrideAttrs"
+  override_args = "override"
+
+  /// The attribute the packages of a role are listed under.
+  inputs = {
+    tool = "nativeBuildInputs"
+    lib = "buildInputs"
+    runtime = "propagatedBuildInputs"
+    test = "nativeCheckInputs"
+  }
+
+  /// The attribute a role the library does not name falls back to.
+  default_input = "buildInputs"
+
+  /// The input lists a `from` package appends to: `overrideAttrs` replaces a list rather
+  /// than joining it, so the derivation underneath would otherwise lose its own inputs.
+  inherited_inputs = [
+    "nativeBuildInputs"
+    "buildInputs"
+    "checkInputs"
+    "propagatedBuildInputs"
+  ]
+
+  /// The attribute the wrapper of a `path` dependency is added to, and the program that wraps.
+  wrap_input = "nativeBuildInputs"
+  wrap_program = "makeBinaryWrapper"
+
+  /// The role whose packages are linked into the build, so they have to come from the same
+  /// package set as the build itself.
+  library_role = "lib"
+
+  /// A role whose packages are wrapped onto the programs' `PATH` instead of listed.
+  path_role = "path"
+
+  /// The role that is not part of the build at all: its packages are what a development shell
+  /// adds, so they travel on `passthru` under the name here and the build closure stays as it
+  /// is.
+  dev_role = {
+    role = "dev"
+    passthru = "devInputs"
+  }
+
+  /// The suffix a phase's script is written under: `phase install` is `installPhase`.
+  phase_suffix = "Phase"
+
+  /// The hooks a phase calls. A `phase <hook>.<step>` for one of these appends to the hook;
+  /// any other name replaces the phase of that name.
+  hooks = [
+    "preUnpack"
+    "postUnpack"
+    "prePatch"
+    "postPatch"
+    "preConfigure"
+    "postConfigure"
+    "preBuild"
+    "postBuild"
+    "preCheck"
+    "postCheck"
+    "preInstall"
+    "postInstall"
+    "preFixup"
+    "postFixup"
+  ]
+
+  /// The script a derivation's shell is: a phase that kept the upstream behaviour would run
+  /// on with a failure, and the target language does not pass the flag on its own.
+  /// `-u` is left out on purpose: the hooks a phase calls are not written for it, and one of
+  /// them reads a local it only declares (`makeCWrapper`'s `main`), so `set -u` turns a
+  /// `makeWrapper` call into "unbound variable".
+  phase_header = "set -eo pipefail"
+
+  /// The calls the target language's phases make around a body. A phase a package replaces
+  /// is `<name>`; the hooks it announces are `preName` and `postName`.
+  hook_prefix = "runHook pre"
+  hook_suffix = "runHook post"
+
+  /// The script that puts a program on its `PATH`. A package that needs a tool at run time
+  /// states it in the `path` role, and the target language has no attribute for "run this
+  /// with it", so the wrapper is written here.
+  ///
+  /// `all` is the pattern every program matches and `skip` leaves out one that is not there;
+  /// `body` starts the wrapper for one program, `close` ends the loop, and `bin` is the
+  /// directory a program named in `wrapBins` sits in.
+  ///
+  /// Nounset is turned off before the wrapper runs: a phase a body replaces turns it on and
+  /// leaves it on, and the hook that compiles the wrapper reads a variable it only declares,
+  /// so the wrap would fail on an empty `main` rather than on anything the package wrote.
+  wrap_script = {
+    all = "$out/bin/*"
+    open = "for program in "
+    do = "; do\n"
+    skip = "  [ -e \"$program\" ] || continue\n"
+    wrap = "  set +u\n  wrapProgram \"$program\" --prefix PATH : "
+    close = "\ndone\n"
+    bin = "$out/bin/"
+  }
+
+  /// The attribute a body's `patches` writes, whose directories are expanded from the list
+  /// of names below.
+  patches = "patches"
+
+  /// The file a patch stack's directory lists its patches in, one name per line.
+  patch_series = "series"
+}

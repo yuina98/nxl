@@ -1,0 +1,57 @@
+// A NixOS host is built by the `host(system) { … }` constructor. The body names the package
+// set, the arguments its modules read, the modules themselves, and the options this host
+// writes.
+flake {
+  inputs {
+    shared nixpkgs = "github:nixos/nixpkgs/nixos-26.11"
+    flake home-manager = "github:nix-community/home-manager/release-26.05"
+  }
+
+  let MainEnv = env {
+    base = inputs.nixpkgs
+    overlays = [ self.repoOverlay ]
+  }
+
+  description = "the hosts a flake builds"
+  systems = [ "x86_64-linux" ]
+
+  let label = "host1"
+
+  export nixosConfigurations {
+    host1 = host("x86_64-linux") {
+      env = MainEnv
+
+      args { hostName = label }
+
+      overlays += [ (final => prev => { }) ]
+
+      mount ../module/self.nxl
+      import nix ./handwritten.nix
+      mount import(./mounted.nix)({ label = "mounted" })
+
+      // A loop mounts each expression it names, and a compile-time condition decides
+      // whether the entries inside it are there at all.
+      for module in [ ../module/emit-root.nxl ] {
+        mount module
+      }
+
+      if pathExists(@/examples/module/options.nxl) {
+        mount @/examples/module/options.nxl
+      }
+
+      // A write of this host's own, at the root of its configuration tree.
+      emit networking.hostName = label
+
+      checks {
+        "vm-config-host1" = "of-${self.system}"
+      }
+
+      // The users' homes, as one home-manager module inside this host.
+      homeUsers(useGlobalPkgs = true) {
+        alice = {
+          mount ./home-module.nxl
+        }
+      }
+    }
+  }
+}

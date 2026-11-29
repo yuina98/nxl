@@ -1,0 +1,5 @@
+// `r.[a, b]` reads several fields in one go; the product is a record of the reads.
+let r = { a = 1, b = 2, c = 3 }
+let pair = r.[a, c]
+
+{ pair }

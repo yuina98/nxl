@@ -1,0 +1,5 @@
+// One of the files `mount ./imports/mounted/**` takes; the product lists it by name, not by
+// the glob.
+module() {
+  emit examples.module.imports.mounted.a = true
+}

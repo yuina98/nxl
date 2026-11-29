@@ -1,0 +1,14 @@
+// A second generic parameter is another package set, passed whole rather than spread into
+// arguments: `Unstable.foo` keeps its prefix in the product, so a package that needs one
+// name from an unstable set says so.
+package examples-second-environment<Sys: BuildEnv, Unstable: BuildEnv> {
+  version = "1.0.0"
+  src = ./.
+
+  meta {
+    description = "A package that reads one name from a second package set"
+  }
+
+  deps.runtime = [ Unstable.openssl ]
+  deps.tool = [ Sys.pkg-config ]
+}

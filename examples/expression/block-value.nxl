@@ -1,0 +1,9 @@
+// A block is a statement list ending in one expression; as a value it is that last expression,
+// and a `let` it declares is scoped to the block.
+let six = {
+  let doubled = 2 * 2
+  doubled + 1
+  doubled + 2
+}
+
+{ six }
