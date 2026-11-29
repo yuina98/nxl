@@ -79,6 +79,35 @@ impl Writes {
         let _ = value;
     }
 
+    /// One write joined to what the path holds with `++`, which is what `+=` means for a
+    /// value that is not a list of its own: a list wrapped in a one-element list would nest,
+    /// and the target language has deprecated that for an input list.
+    pub(super) fn concat(&mut self, path: &[String], value: NixExpr) {
+        if path.is_empty() || matches!(value, NixExpr::Null) {
+            return;
+        }
+        match self.cells.get_mut(path) {
+            // Two literal lists are one literal list, which is what a reader expects to see.
+            Some(NixExpr::List(items)) => {
+                if let NixExpr::List(more) = value {
+                    items.extend(more);
+                } else {
+                    let previous = std::mem::replace(items, Vec::new());
+                    *self.cells.get_mut(path).expect("the cell") =
+                        NixExpr::op(Op::Concat, NixExpr::List(previous), value);
+                }
+            }
+            Some(existing) => {
+                let previous = std::mem::replace(existing, NixExpr::Null);
+                *existing = NixExpr::op(Op::Concat, previous, value);
+            }
+            None => {
+                self.order.push(path.to_vec());
+                self.cells.insert(path.to_vec(), value);
+            }
+        }
+    }
+
     /// What the path holds, if anything has written it.
     pub(super) fn cell(&self, path: &[String]) -> Option<NixExpr> {
         self.cells.get(path).cloned()
@@ -228,7 +257,26 @@ pub(super) fn joined(
             a.extend(b);
             NixExpr::Str(a)
         }
+        // An input list a body built (`[ a ] ++ b`) is a list like any other, and dropping it
+        // for the write that comes after would take the inputs away with it. The two are
+        // concatenated, which is what `++` already says.
+        (previous, later) if is_list(&previous) && is_list(&later) => {
+            NixExpr::op(Op::Concat, previous, later)
+        }
         (_, later) => later,
+    }
+}
+
+/// Whether an expression is a list, written out or built with `++` from ones that are.
+pub(super) fn is_list(expr: &NixExpr) -> bool {
+    match expr {
+        NixExpr::List(_) => true,
+        NixExpr::Op {
+            op: Op::Concat,
+            left,
+            right,
+        } => is_list(left) && is_list(right),
+        _ => false,
     }
 }
 

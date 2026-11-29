@@ -123,7 +123,7 @@ impl Package<'_> {
                 }
             }
             let mut wrap_bins = None;
-            let mut path_deps: Option<Vec<NixExpr>> = None;
+            let mut path_deps: Option<NixExpr> = None;
             let mut ordered: BTreeMap<String, Vec<(nxl_elab::core::Order, NixExpr)>> =
                 BTreeMap::new();
             let stdenv = nxl_std::stdenv();

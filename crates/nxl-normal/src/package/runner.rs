@@ -8,7 +8,7 @@ use std::collections::{BTreeMap, BTreeSet};
 
 use nxl_elab::core::{ExprKind, Statement, TypedExpr};
 use nxl_elab::{CoreBuild, CoreEntry};
-use nxl_nix::{Bind, NixExpr, Selector, StrPart};
+use nxl_nix::{Bind, NixExpr, Op, Selector, StrPart};
 
 use super::merge::{
     Merge, Writes, append, expand_patch_directories, filter_out, is_text, join_records, joined,
@@ -53,7 +53,7 @@ pub(super) struct Runner<'a> {
     /// has been read.
     pub(super) ordered: &'a mut BTreeMap<String, Vec<(nxl_elab::core::Order, NixExpr)>>,
     /// The programs the `path` role names, until the wrapper is written.
-    pub(super) path_deps: &'a mut Option<Vec<NixExpr>>,
+    pub(super) path_deps: &'a mut Option<NixExpr>,
     /// `build.wrapBins`: the programs `deps.path` wraps, when it is not all of `$out/bin`.
     pub(super) wrap_bins: &'a mut Option<Vec<String>>,
 }
@@ -252,7 +252,10 @@ impl Runner<'_> {
             self.expression(&entry.value)
         };
         let written = match entry.op {
-            nxl_syntax::ast::UpdateOp::Assign => lowered,
+            nxl_syntax::ast::UpdateOp::Assign => {
+                self.attribute(&entry.path, &lowered);
+                return;
+            }
             nxl_syntax::ast::UpdateOp::Add => {
                 // A list is extended and text follows text, so the value the attribute does
                 // not carry yet is the empty one of its own shape.
@@ -281,7 +284,9 @@ impl Runner<'_> {
                 }
             }
         };
-        self.attribute(&entry.path, &written);
+        // `+=`, `-=` and `&=` read the attribute and write the whole of it back, so the value
+        // replaces the cell: joining it again would count the earlier write twice.
+        self.writes.assign(&entry.path, written);
     }
 
     /// What an attribute holds before the entry rewrites it: the derivation underneath when
@@ -357,8 +362,18 @@ impl Runner<'_> {
                     other => vec![other],
                 };
                 if role == self.stdenv.path_role {
-                    let held = self.path_deps.get_or_insert_with(Vec::new);
-                    held.retain(|item| !items.contains(item));
+                    match self.path_deps.take() {
+                        Some(NixExpr::List(mut held)) => {
+                            held.retain(|item| !items.contains(item));
+                            *self.path_deps = Some(NixExpr::List(held));
+                        }
+                        // A list the body built rather than wrote: the filter is the target
+                        // language's, because which elements it holds is not known here.
+                        Some(other) => {
+                            *self.path_deps = Some(filter_out(other, NixExpr::list(items)));
+                        }
+                        None => {}
+                    }
                     return;
                 }
                 let attribute = self.attribute_of(&role).to_string();
@@ -381,19 +396,38 @@ impl Runner<'_> {
     }
 
     /// One role's list, written or joined with what is there.
+    ///
+    /// A role holds a list, and most writes are literal ones: `deps.tool = [ Sys.cmake ]`. The
+    /// value may also be an expression that builds a list — a mixin's `deps.tool +=` of what a
+    /// package chose, or `[ … ] ++ …` — and then joining it element by element would nest one
+    /// list inside another, which the target language has deprecated for an input list. Such a
+    /// value is concatenated instead.
     fn dep_write(&mut self, role: &str, lowered: NixExpr, assign: bool) {
+        let literal = matches!(lowered, NixExpr::List(_));
+        // Kept whole for the writes that concatenate it, and unwrapped for the ones that join
+        // element by element.
+        let whole = lowered.clone();
         let items = match lowered {
             NixExpr::List(items) => items,
             other => vec![other],
         };
         if role == self.stdenv.path_role {
             // The programs are wrapped onto `PATH` rather than listed, so their order is kept
-            // as written until the wrapper is made.
-            let held = self.path_deps.get_or_insert_with(Vec::new);
+            // as written until the wrapper is made; the value is handed to the wrapper whole.
+            let appended = if literal {
+                NixExpr::list(items)
+            } else {
+                whole.clone()
+            };
             if assign {
-                held.clear();
+                *self.path_deps = Some(appended);
+            } else {
+                let previous = self.path_deps.take();
+                *self.path_deps = Some(match previous {
+                    Some(previous) => nxl_nix::NixExpr::op(Op::Concat, previous, appended),
+                    None => appended,
+                });
             }
-            held.extend(items);
             return;
         }
         // The role a development shell adds is not an input list: it travels on `passthru`,
@@ -402,16 +436,20 @@ impl Runner<'_> {
             let path = ["passthru".to_string(), self.stdenv.dev_role.1.clone()];
             if assign {
                 self.writes.assign(&path, NixExpr::list(items));
-            } else {
+            } else if literal {
                 self.writes.write(&path, NixExpr::list(items));
+            } else {
+                self.writes.concat(&path, whole);
             }
             return;
         }
         let attribute = self.attribute_of(role).to_string();
         if assign {
             self.writes.assign(&[attribute], NixExpr::list(items));
-        } else {
+        } else if literal {
             self.writes.write(&[attribute], NixExpr::list(items));
+        } else {
+            self.writes.concat(&[attribute], whole);
         }
     }
 
@@ -597,11 +635,14 @@ impl Runner<'_> {
         let Some(items) = self.path_deps.take() else {
             return;
         };
-        if items.is_empty() {
+        // Nothing to wrap: a list the body wrote empty says no program is run at run time.
+        if matches!(&items, NixExpr::List(list) if list.is_empty()) {
             return;
         }
-        self.push(
-            &self.stdenv.wrap_input,
+        // The wrapper joins the input list rather than replacing it: a package that names its
+        // own build inputs, or a mixin that appended a list it built, keeps them.
+        self.writes.concat(
+            &[self.stdenv.wrap_input.clone()],
             NixExpr::list(vec![NixExpr::ident(&self.stdenv.wrap_program)]),
         );
         // `lib.makeBinPath` is what `wrapProgram --prefix PATH` takes, and the `lib` argument
@@ -613,7 +654,7 @@ impl Runner<'_> {
                 NixExpr::ident("lib"),
                 [Selector::Name("makeBinPath".into())],
             ),
-            vec![NixExpr::list(items)],
+            vec![items],
         );
         // The script is the library's: it is a shell loop, not a property of the compiler.
         let script = &self.stdenv.wrap;

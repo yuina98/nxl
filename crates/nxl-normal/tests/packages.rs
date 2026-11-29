@@ -98,6 +98,32 @@ package demo<Sys: BuildEnv> {
 }
 
 #[test]
+fn a_role_appended_from_an_expression_concatenates_instead_of_nesting() {
+    // `deps.tool += <expr>` is what a mixin does when the value is the package's choice: the
+    // list a body wrote and the one the expression builds meet with `++`, so the target
+    // language sees one list of inputs rather than a list holding a list.
+    let output = lower_package(
+        r#"
+package demo<Sys: BuildEnv> {
+  let runtimeInputs = [ Sys.jq ]
+  deps.tool += [ Sys.cmake ]
+  deps.tool += runtimeInputs
+  deps.lib += runtimeInputs
+  deps.path += runtimeInputs
+}
+"#,
+    );
+    assert!(
+        output.contains("nativeBuildInputs = [ cmake ] ++ runtimeInputs ++ [ makeBinaryWrapper ];"),
+        "{output}"
+    );
+    assert!(output.contains("buildInputs = runtimeInputs;"), "{output}");
+    assert!(output.contains("lib.makeBinPath runtimeInputs"), "{output}");
+    // The one shape that nests: a list wrapped as an element of another.
+    assert!(!output.contains("[ runtimeInputs ]"), "{output}");
+}
+
+#[test]
 fn deps_fill_the_input_list_the_role_names() {
     let output = lower_package(
         r#"
