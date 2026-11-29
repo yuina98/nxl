@@ -9,3 +9,8 @@
 
 # Cargo's build directory.
 /target/
+
+# The one session test that writes into the working tree it runs in, because `@/…` is
+# resolved against that directory. It removes the files again; this keeps a run that never
+# reached the cleanup out of the sources a walk compiles.
+/crates/nxl-lsp/target/

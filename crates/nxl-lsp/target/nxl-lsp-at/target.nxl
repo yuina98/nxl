@@ -1,3 +1,0 @@
-module(...) a.b {
-  emit x = 1
-}

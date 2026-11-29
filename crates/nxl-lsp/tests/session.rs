@@ -1283,11 +1283,8 @@ fn definition_on_a_tree_root_path_answers_with_an_absolute_uri() {
     let relative = "target/nxl-lsp-at/target.nxl";
     let directory = base.join("target/nxl-lsp-at");
     std::fs::create_dir_all(&directory).expect("a directory");
-    std::fs::write(
-        directory.join("target.nxl"),
-        "module(...) a.b {\n  emit x = 1\n}\n",
-    )
-    .expect("a file");
+    let imported = directory.join("target.nxl");
+    std::fs::write(&imported, "module(...) a.b {\n  emit x = 1\n}\n").expect("a file");
     let (client, handler) = session();
     let source = directory.join("source.nxl");
     let text = "module(...) u {\n  use @/target/nxl-lsp-at/target.nxl { }\n}\n";
@@ -1321,6 +1318,13 @@ fn definition_on_a_tree_root_path_answers_with_an_absolute_uri() {
         base.join(relative)
     );
     shutdown(&client, handler);
+    // The files sit in the working tree because `@/…` is resolved against it; left behind,
+    // a later walk for sources would compile them.
+    for file in [&source, &imported] {
+        std::fs::remove_file(file).expect("the scratch file");
+    }
+    std::fs::remove_dir(&directory).expect("the scratch directory");
+    std::fs::remove_dir(base.join("target")).expect("the scratch directory");
 }
 
 #[test]
