@@ -10,8 +10,8 @@ let stepped = pipe tools {
 }
 
 let placed = pipe tools {
-  builtins.elem(_, [ "fd" ])
-  builtins.length
+  builtins.elemAt(_, 1)
+  builtins.stringLength
 }
 
 { upper stepped placed }

@@ -925,7 +925,7 @@
           };
         };
       };
-      "examples/type/refine" = { lib, builtins, toString, ... }: {
+      "examples/type/refine" = { lib, ... }: {
         _file = "examples/type/refine.nxl:4";
         options = {
           examples = {
@@ -1285,7 +1285,7 @@
         no = false;
         nothing = null;
       };
-      "examples/expression/operator" = { builtins, ... }: let
+      "examples/expression/operator" = let
         exe = let
           __contract = "ripgrep";
         in
@@ -1384,7 +1384,7 @@
               (builtins.map (name: name + "!"))
             ];
         placed =
-          lib.pipe tools [ (_: builtins.elem _ [ "fd" ]) builtins.length ];
+          lib.pipe tools [ (_: builtins.elemAt _ 1) builtins.stringLength ];
       in
       { upper = upper; stepped = stepped; placed = placed; };
       "examples/expression/quote" = let

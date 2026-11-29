@@ -626,6 +626,19 @@ fn a_matches_refinement_checks_a_literal_default() {
 }
 
 #[test]
+fn a_refinement_does_not_ask_the_module_system_for_a_global() {
+    // `under` compares with `toString`, which the target language binds, so the module takes
+    // no argument for it: a parameter would be one `evalModules` never passes.
+    let output = module(
+        r#"module(lib, ...) demo {
+  options { dataDir: Path where under("/var/lib") = "/var/lib/x" }
+}"#,
+    );
+    assert!(output.starts_with("{ lib, ... }:"), "{output}");
+    assert!(output.contains("(toString self)"), "{output}");
+}
+
+#[test]
 fn length_and_under_are_runtime_checks() {
     let output = module(
         r#"module(lib, ...) demo {

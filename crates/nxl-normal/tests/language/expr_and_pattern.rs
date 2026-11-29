@@ -432,3 +432,13 @@ pipe hosts { builtins.attrValues }"#,
         "{output}"
     );
 }
+
+#[test]
+fn a_global_the_target_language_binds_is_not_a_parameter() {
+    // `1..3` is written as `builtins.genList` while lowering, and the file is still the list
+    // itself: `builtins` is a name the target language has, so no caller supplies it, and a
+    // parameter would make the file a function nothing can call without it.
+    let output = value("let r = 1..3\nr");
+    assert!(!output.starts_with("{"), "{output}");
+    assert!(output.contains("builtins.genList"), "{output}");
+}

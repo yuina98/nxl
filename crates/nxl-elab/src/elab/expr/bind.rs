@@ -343,7 +343,7 @@ impl Elaborator<'_> {
         // literal written against a closed row is that row instead: it wrote every field the
         // type names and nothing else, so reading another field is a mistake rather than an
         // answer the target language would compute.
-        let mut row = match expected.filter(|expected| expected.rest.is_none()) {
+        let row = match expected.filter(|expected| expected.rest.is_none()) {
             Some(expected) => expected.clone(),
             None => {
                 row.rest = Some(Box::new(Type::Any));

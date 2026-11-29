@@ -142,7 +142,11 @@ pub(crate) fn expression_globals(expr: &TypedExpr) -> Vec<String> {
 pub(super) fn collect_expression_globals(expr: &TypedExpr, names: &mut Vec<String>) {
     match &expr.kind {
         ExprKind::Ambient(name) => {
-            if !names.contains(name) {
+            // `builtins`, `toString` and the rest of the globals the target language binds
+            // are already in scope in the file this names; a body that reads one asks a
+            // caller for nothing, and a parameter would be an argument the module system
+            // never passes.
+            if !nxl_elab::env::BUILTINS.contains(&name.as_str()) && !names.contains(name) {
                 names.push(name.clone());
             }
         }
